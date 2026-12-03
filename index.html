@@ -62,7 +62,7 @@ button,input,select{font:inherit;color:inherit}
 .tog input{accent-color:var(--accent);width:16px;height:16px;margin:0}
 .qbs{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;margin:0 -2px;scrollbar-width:thin}
 @media (min-width:760px){.qbs{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible}}
-.qb{scroll-snap-align:start;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px;cursor:pointer;display:grid;gap:3px;min-width:0;transition:border-color .12s,background .12s}
+.qb{scroll-snap-align:start;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--tc,var(--line));border-radius:10px;padding:10px 11px;cursor:pointer;display:grid;gap:3px;min-width:0;transition:border-color .12s,background .12s}
 .qb:hover{border-color:var(--muted)}
 .qb[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .qb .nm{font:600 14px/1.2 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -85,15 +85,14 @@ button,input,select{font:inherit;color:inherit}
 .frame{fill:none;stroke:var(--web);stroke-width:1}
 .frame.spoke{stroke-width:.8}
 .strand{stroke:var(--ink2);stroke-linecap:round;fill:none}
-.strand.r1{stroke:var(--accent)} .strand.r2{stroke:var(--back)}
 .thread{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
 .node{cursor:pointer;outline:none}
-.node circle{fill:var(--raise);stroke:var(--ink2);stroke-width:1.6;transition:r .2s}
-.node.r1 circle{stroke:var(--accent);fill:var(--accent-soft)} .node.r2 circle{stroke:var(--back);fill:var(--back-soft)}
-.node.r1.used circle{fill:var(--accent)} .node.r2.used circle{fill:var(--back)} .node.r3.used circle{fill:var(--ink2)}
-.node.zero circle{stroke-dasharray:2 2.5;fill:var(--surface)}
-.node.lock circle{stroke:var(--ink);stroke-width:3}
-.node.cut circle{fill:var(--surface);stroke:var(--muted);stroke-dasharray:1.5 3}
+.node .halo{fill:none;stroke:none}
+.node .c{fill:var(--surface);stroke:var(--tc,var(--ink2));stroke-width:1.8}
+.node.used .c{fill:var(--tc,var(--ink2));stroke:var(--surface);stroke-width:1.5}
+.node.zero .c{stroke-dasharray:2 2.5}
+.node.lock .c{stroke:var(--ink);stroke-width:3;stroke-dasharray:none}
+.node.cut .c{fill:var(--surface);stroke:var(--muted);stroke-dasharray:1.5 3}
 .node.cut text{text-decoration:line-through;fill:var(--muted)}
 .node.dim{opacity:.28}
 .node.pick .halo{stroke:var(--ink);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
@@ -101,11 +100,11 @@ button,input,select{font:inherit;color:inherit}
 .node text{font-family:var(--body);font-weight:600;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--surface);stroke-width:3.5px;stroke-linejoin:round}
 .node text.sub{font-family:var(--mono);font-weight:400;fill:var(--muted)}
 .qbnode circle{fill:var(--accent);stroke:var(--surface);stroke-width:3}
-.qbnode text{font:700 11px var(--mono);fill:var(--on-accent);text-anchor:middle;stroke:none}
+.qbnode text{font:700 11px var(--mono);text-anchor:middle;stroke:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:4px 16px 12px;font-size:12px;color:var(--ink2)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--ink2)}
-.legend i.a{background:var(--accent)} .legend i.b{background:var(--back)}
+.legend i.multi{background:conic-gradient(var(--c1,#888) 0 33%,var(--c2,#aaa) 0 66%,var(--c3,#666) 0)}
 .info{border-top:1px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;min-height:58px}
 .info .who{font-weight:600}
 .info .det{font:400 12px/1.4 var(--mono);color:var(--muted);flex:1 1 220px}
@@ -169,8 +168,7 @@ button.chip{cursor:pointer}
 .lu-body td.n{font-weight:500}
 .lu-body td.n small{font:400 11px/1 var(--mono);color:var(--muted);margin-left:6px}
 .lu-body td.r{font:400 12px/1 var(--mono);text-align:right;color:var(--ink2);white-space:nowrap;padding-left:10px}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:transparent;border:1px solid var(--line);transform:translateY(-1px)}
-.dot.a{background:var(--accent);border-color:var(--accent)} .dot.b{background:var(--back);border-color:var(--back)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:transparent;border:1px solid var(--line);transform:translateY(-1px)}
 .lowtag{font:600 10px/1 var(--mono);color:var(--back);border:1px solid var(--back);border-radius:4px;padding:1px 4px;margin-left:6px;vertical-align:1px}
 .lu-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .lu-foot p{margin:0;flex:1 1 200px;color:var(--muted);font-size:12.5px}
@@ -407,6 +405,30 @@ const SW = (() => {
   const money = n => '$' + Math.round(n).toLocaleString('en-US'), pct = n => (n < 10 ? n.toFixed(1) : n.toFixed(0)) + '%';
   const SUF = /^(jr\.?|sr\.?|ii|iii|iv|v)$/i;
   const last = p => { if (p.p === 'DST') return p.n.trim(); const t = p.n.trim().split(/\s+/); if (t.length > 2 && SUF.test(t[t.length - 1])) t.pop(); const l = t[t.length - 1]; return t.length > 2 && /^(st\.?|de|van|von)$/i.test(t[t.length - 2]) ? t[t.length - 2] + ' ' + l : l; };
+  // Team colours: [main, second]. Shown on the web after a lightness nudge so each one reads on the page background.
+  const TEAMS = { ARI: ['#97233F', '#FFB612'], ATL: ['#A71930', '#A5ACAF'], BAL: ['#241773', '#9E7C0C'], BUF: ['#00338D', '#C60C30'], CAR: ['#0085CA', '#BFC0BF'], CHI: ['#C83803', '#0B162A'], CIN: ['#FB4F14', '#A5ACAF'], CLE: ['#FF3C00', '#6B4423'],
+    DAL: ['#003594', '#869397'], DEN: ['#FB4F14', '#002244'], DET: ['#0076B6', '#B0B7BC'], GB: ['#203731', '#FFB612'], HOU: ['#A71930', '#03202F'], IND: ['#002C5F', '#A2AAAD'], JAX: ['#006778', '#D7A22A'], KC: ['#E31837', '#FFB81C'],
+    LAC: ['#0080C6', '#FFC20E'], LAR: ['#003594', '#FFD100'], LV: ['#A5ACAF', '#5A5F66'], MIA: ['#008E97', '#FC4C02'], MIN: ['#4F2683', '#FFC62F'], NE: ['#002244', '#C60C30'], NO: ['#D3BC8D', '#8A8D8F'], NYG: ['#0B2265', '#A71930'],
+    NYJ: ['#125740', '#C9CED6'], PHI: ['#004C54', '#A5ACAF'], PIT: ['#FFB612', '#8A8D8F'], SEA: ['#69BE28', '#002244'], SF: ['#AA0000', '#B3995D'], TB: ['#D50A0A', '#8A8378'], TEN: ['#4B92DB', '#C8102E'], WAS: ['#5A1414', '#FFB612'] };
+  const TALIAS = { JAC: 'JAX', LA: 'LAR', WSH: 'WAS', LVR: 'LV' }, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const mix = (h, t, k) => '#' + rgb(h).map((v, i) => Math.round(v + (rgb(t)[i] - v) * k).toString(16).padStart(2, '0')).join('');
+  const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+  let palBg = '', pal = {};
+  const hsl = h => { const [r, g, b] = rgb(h).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l];
+    const s = d / (1 - Math.abs(2 * l - 1)), hh = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [hh * 60, s, l]; };
+  const hex = (h, s, l) => { const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return '#' + [f(0), f(8), f(4)].map(v => Math.round(255 * v).toString(16).padStart(2, '0')).join(''); };
+  function shown(c0) { // keep the hue, move the lightness until the colour stands out on the page background
+    const dark = lum(palBg) < .4; let [h, s, l] = hsl(c0); if (s > .15) s = Math.max(s, .55); let c = hex(h, s, l);
+    for (let i = 0; i < 30 && ratio(c, palBg) < 3.2; i++) { l = Math.max(0, Math.min(1, l + (dark ? .025 : -.025))); c = hex(h, s, l); } return c; }
+  function teamCol(team, second) {
+    let bg = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(); if (!/^#[0-9a-f]{6}$/i.test(bg)) bg = '#15181e';
+    if (bg !== palBg) { palBg = bg; pal = {}; }
+    const t = TEAMS[TALIAS[team] || team]; if (!t) return shown('#8b909a'); const k = (TALIAS[team] || team) + (second ? 2 : 1); return pal[k] || (pal[k] = shown(t[second ? 1 : 0]));
+  }
+  // The quarterback's team gets its main colour. The opponent switches to its second colour when the two mains look alike.
+  function matchup(q) { const A = teamCol(q.t), B1 = teamCol(q.o), B = q.o && dist(A, B1) < 95 ? teamCol(q.o, true) : B1; return { A, B, of: t => t === q.t ? A : t === q.o ? B : teamCol(t) }; }
   const BUILT = SW.fromCompact(SLATE);
   const st = { players: BUILT, built: true, qb: null, n: 20, sort: 'fit', pull: 0.7, seed: 7, locks: new Set(), cuts: new Set(), sel: -1, open: -1, pick: null, res: null, u10: false, err: '' };
   const qbsSorted = () => st.players.filter(p => p.p === 'QB' && p.pr >= 10).sort((a, b) => b.pr - a.pr);
@@ -428,7 +450,7 @@ const SW = (() => {
   // ---- 1. quarterbacks
   function renderQBs() {
     const q = qbsSorted().filter(p => !st.u10 || p.ow < 10 || p.n === st.qb);
-    $('#qbs').innerHTML = q.map(p => `<button type="button" class="qb" aria-pressed="${p.n === st.qb}" data-qb="${esc(p.n)}"><span class="nm">${esc(p.n)}</span><span class="gm">${esc(p.t)}${p.o ? ' vs ' + esc(p.o) : ''} · ${money(p.s)}</span><span class="nums"><span>${p.pr.toFixed(1)} pts</span><span class="own${p.ow < 10 ? ' low' : ''}">${pct(p.ow)}</span></span></button>`).join('');
+    $('#qbs').innerHTML = q.map(p => `<button type="button" class="qb" style="--tc:${teamCol(p.t)}" aria-pressed="${p.n === st.qb}" data-qb="${esc(p.n)}"><span class="nm">${esc(p.n)}</span><span class="gm">${esc(p.t)}${p.o ? ' vs ' + esc(p.o) : ''} · ${money(p.s)}</span><span class="nums"><span>${p.pr.toFixed(1)} pts</span><span class="own${p.ow < 10 ? ' low' : ''}">${pct(p.ow)}</span></span></button>`).join('');
   }
   $('#qbs').addEventListener('click', e => { const b = e.target.closest('[data-qb]'); if (!b || b.dataset.qb === st.qb) return; st.qb = b.dataset.qb; st.locks.clear(); st.cuts.clear(); st.pick = null; spin(); });
   $('#u10').addEventListener('change', e => { st.u10 = e.target.checked; renderQBs(); });
@@ -449,27 +471,27 @@ const SW = (() => {
     if (!R) { host.innerHTML = `<div class="empty" style="margin:16px 10px">${esc(st.err || 'Pick a quarterback to spin the web.')}</div>`; $('#wtitle').textContent = ''; $('#wsub').textContent = ''; $('#wnote').textContent = ''; $('#legend').innerHTML = ''; return; }
     const W = Math.max(280, Math.min(host.clientWidth - 12, 660)), small = W < 520, nSp = small ? 12 : 18;
     const padT = small ? 40 : 48, padB = small ? 36 : 40, cx = W / 2, R3 = W * (small ? .40 : .42), R2 = R3 * .68, R1 = R3 * .37, cy = padT + R3, H = padT + 2 * R3 + padB;
-    const fs = small ? 10 : 12, fs2 = small ? 8.5 : 10, rad = e => (small ? 4.5 : 5.5) + (small ? 7.5 : 10) * Math.sqrt(e);
+    const fs = small ? 10 : 12, fs2 = small ? 8.5 : 10, rad = e => (small ? 5.5 : 7) + (small ? 9 : 12) * Math.sqrt(e), M = matchup(R.qb);
     const A = i => (-90 + i * 360 / nSp) * Math.PI / 180, pt = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)], f = n => n.toFixed(1);
     const ring = r => { let d = ''; for (let i = 0; i < nSp; i++) { const a = pt(r, A(i)), q = pt(r * .945, A(i + .5)), b = pt(r, A(i + 1)); d += (i ? '' : `M${f(a[0])},${f(a[1])}`) + `Q${f(q[0])},${f(q[1])} ${f(b[0])},${f(b[1])}`; } return d + 'Z'; };
-    const N = webNodes(nSp), nodes = [], place = (list, r, cls, off) => list.forEach((p, i) => { const slot = Math.round(i * nSp / Math.max(list.length, cls === 'r3' ? 1 : 6)) + off, a = A(slot), [x, y] = pt(r, a); nodes.push({ p, cls, a, x, y, e: R.expo.get(p.n) || 0 }); });
+    const N = webNodes(nSp), nodes = [], place = (list, r, cls, off) => list.forEach((p, i) => { const slot = Math.round(i * nSp / Math.max(list.length, cls === 'r3' ? 1 : 6)) + off, a = A(slot), [x, y] = pt(r, a); nodes.push({ p, cls, a, x, y, col: M.of(p.t), e: R.expo.get(p.n) || 0 }); });
     place(N.r1, R1, 'r1', 0); place(N.r2, R2, 'r2', 1); place(N.r3, R3, 'r3', 0);
     let s = `<svg width="${f(W)}" height="${f(H)}" viewBox="0 0 ${f(W)} ${f(H)}" role="group">`;
     for (let i = 0; i < nSp; i++) { const b = pt(R3, A(i)); s += `<line class="frame spoke" x1="${f(cx)}" y1="${f(cy)}" x2="${f(b[0])}" y2="${f(b[1])}"/>`; }
     for (const r of [R1 * .5, R1, (R1 + R2) / 2, R2, (R2 + R3) / 2, R3]) s += `<path class="frame" d="${ring(r)}"/>`;
     const sel = N.selSet;
-    if (!sel) for (const n of nodes) if (n.e > 0) s += `<line class="strand ${n.cls}" x1="${f(cx)}" y1="${f(cy)}" x2="${f(n.x)}" y2="${f(n.y)}" stroke-width="${f(.7 + 3.3 * n.e)}" opacity="${f(.22 + .6 * n.e)}"/>`;
-    if (sel) { const on = nodes.filter(n => sel.has(n.p.n)), k = { r1: 0, r2: 1, r3: 2 }; on.sort((a, b) => k[a.cls] - k[b.cls] || a.a - b.a); s += `<path class="thread" d="M${f(cx)},${f(cy)}${on.map(n => `L${f(n.x)},${f(n.y)}`).join('')}Z"/>`; }
+    if (!sel) for (const n of nodes) if (n.e > 0) s += `<line class="strand" style="stroke:${n.col}" x1="${f(cx)}" y1="${f(cy)}" x2="${f(n.x)}" y2="${f(n.y)}" stroke-width="${f(.7 + 3.3 * n.e)}" opacity="${f(.22 + .6 * n.e)}"/>`;
+    if (sel) { const on = nodes.filter(n => sel.has(n.p.n)), k = { r1: 0, r2: 1, r3: 2 }; on.sort((a, b) => k[a.cls] - k[b.cls] || a.a - b.a); s += `<path class="thread" style="stroke:${M.A}" d="M${f(cx)},${f(cy)}${on.map(n => `L${f(n.x)},${f(n.y)}`).join('')}Z"/>`; }
     for (const n of nodes) {
       const p = n.p, r = rad(n.e), up = n.cls === 'r3' && Math.sin(n.a) < -.3, cls = ['node', n.cls, n.e > 0 ? 'used' : 'zero', st.locks.has(p.n) ? 'lock' : '', st.cuts.has(p.n) ? 'cut' : '', sel && !sel.has(p.n) ? 'dim' : '', st.pick === p.n ? 'pick' : ''].join(' ');
       const y1 = up ? n.y - r - fs2 - 7 : n.y + r + fs + 2, y2 = up ? n.y - r - 5 : n.y + r + fs + fs2 + 4;
-      s += `<g class="${cls}" tabindex="0" role="button" data-n="${esc(p.n)}" aria-label="${esc(p.n)}, ${p.p}, ${pct(p.ow)} owned, in ${Math.round(n.e * R.lineups.length)} of ${R.lineups.length} lineups"><circle class="halo" cx="${f(n.x)}" cy="${f(n.y)}" r="${f(r + 5)}" fill="none" stroke="none"/><circle cx="${f(n.x)}" cy="${f(n.y)}" r="${f(r)}"/><text x="${f(n.x)}" y="${f(y1)}" font-size="${fs}">${esc(last(p))}</text><text class="sub" x="${f(n.x)}" y="${f(y2)}" font-size="${fs2}">${p.p} ${pct(p.ow)}</text></g>`;
+      s += `<g class="${cls}" style="--tc:${n.col}" tabindex="0" role="button" data-n="${esc(p.n)}" aria-label="${esc(p.n)}, ${p.p}, ${pct(p.ow)} owned, in ${Math.round(n.e * R.lineups.length)} of ${R.lineups.length} lineups"><circle class="halo" cx="${f(n.x)}" cy="${f(n.y)}" r="${f(r + 5)}" fill="none" stroke="none"/><circle class="c" cx="${f(n.x)}" cy="${f(n.y)}" r="${f(r)}"/><text x="${f(n.x)}" y="${f(y1)}" font-size="${fs}">${esc(last(p))}</text><text class="sub" x="${f(n.x)}" y="${f(y2)}" font-size="${fs2}">${p.p} ${pct(p.ow)}</text></g>`;
     }
-    const qr = small ? 15 : 19; s += `<g class="qbnode"><circle cx="${f(cx)}" cy="${f(cy)}" r="${qr}"/><text x="${f(cx)}" y="${f(cy + 4)}">QB</text></g></svg>`;
+    const qr = small ? 15 : 19; s += `<g class="qbnode"><circle style="fill:${M.A}" cx="${f(cx)}" cy="${f(cy)}" r="${qr}"/><text style="fill:${lum(M.A) > .3 ? '#0b0d11' : '#ffffff'}" x="${f(cx)}" y="${f(cy + 4)}">QB</text></g></svg>`;
     host.innerHTML = s;
     const q = R.qb; $('#wtitle').textContent = q.n + '’s web';
     $('#wnote').textContent = [R.catchers < 2 ? `${q.t} has ${R.catchers === 1 ? 'only one pass catcher' : 'no pass catcher'} projected for ${SW.FLOOR.WR}+ points, so these lineups bend the two-teammate rule rather than play a weak one.` : '', q.o && R.backs < 1 ? `${q.o} has nobody projected high enough to count as a bring-back.` : ''].filter(Boolean).join(' '); $('#wsub').textContent = `${q.t}${q.o ? ' vs ' + q.o : ''} · ${money(q.s)} · ${q.pr.toFixed(1)} pts · ${pct(q.ow)} owned`;
-    $('#legend').innerHTML = `<span><i class="a"></i>Inner ring: ${esc(q.t)} teammates</span>` + (q.o ? `<span><i class="b"></i>Middle ring: ${esc(q.o)} bring-backs</span>` : '') + `<span><i></i>Outer ring: the ${N.r3.length} most-used others${N.hidden > 0 ? ` (${N.hidden} more in the lineups)` : ''}</span><span>% is projected ownership</span>`;
+    $('#legend').innerHTML = `<span><i style="background:${M.A}"></i>Inner ring: ${esc(q.t)} teammates</span>` + (q.o ? `<span><i style="background:${M.B}"></i>Middle ring: ${esc(q.o)} bring-backs</span>` : '') + `<span><i class="multi" style="--c1:${teamCol('KC')};--c2:${teamCol('LAC')};--c3:${teamCol('PIT')}"></i>Outer ring: the ${N.r3.length} most-used others, in team colors${N.hidden > 0 ? ` (${N.hidden} more in the lineups)` : ''}</span><span>% is projected ownership</span>`;
   }
   const pickNode = e => { const g = e.target.closest('.node'); if (!g) return; st.pick = st.pick === g.dataset.n ? null : g.dataset.n; renderWeb(); renderInfo(); };
   $('#web').addEventListener('click', pickNode);
@@ -512,13 +534,13 @@ const SW = (() => {
     const R = st.res, box = $('#list');
     if (!R || !R.lineups.length) { box.innerHTML = `<div class="empty">${esc(st.err || 'No lineup fits those locks under the salary cap. Clear a lock and the web will respin.')}</div>`; $('#lsum').textContent = ''; $('#copyall').hidden = true; $('#sortrow').hidden = true; return; }
     $('#copyall').hidden = false; $('#sortrow').hidden = false;
-    const pr = R.lineups.map(c => c.proj); $('#lsum').textContent = `${R.lineups.length} lineups · ${Math.min(...pr).toFixed(1)} to ${Math.max(...pr).toFixed(1)} projected`;
+    const M = matchup(R.qb), pr = R.lineups.map(c => c.proj); $('#lsum').textContent = `${R.lineups.length} lineups · ${Math.min(...pr).toFixed(1)} to ${Math.max(...pr).toFixed(1)} projected`;
     box.innerHTML = R.lineups.map((c, i) => {
       const q = R.qb, bb = c.L.filter(p => p.t === q.o && p.p !== 'DST'), bent = c.rules.filter(r => !r.ok), open = st.open === i;
       const title = `${esc(last(q))} + ${c.mates.length ? c.mates.map(p => esc(last(p))).join(', ') : 'no teammates'}` + (bb.length ? ` <em>· back ${bb.map(p => esc(last(p))).join(', ')}</em>` : '');
       let h = `<article class="lu${st.sel === i ? ' sel' : ''}"><button type="button" class="lu-head" data-i="${i}" aria-expanded="${open}"><span class="fitb"><b>${c.fit}</b><small>fit</small></span><span class="lu-t">${title}</span><span class="lu-m"><span>${c.proj.toFixed(1)} pts</span><span>${money(c.sal)}</span><span>${c.own.toFixed(0)}% owned</span>${bent.length ? bent.map(r => `<span class="chip bent">${esc(bentLabel(r, c))}</span>`).join('') : '<span class="chip fit">keeps all nine</span>'}</span></button>`;
       if (open) {
-        h += `<div class="lu-body"><table>` + SW.slots(c.L).map(([s, p]) => { const k = p === q || c.mates.includes(p) ? 'a' : bb.includes(p) ? 'b' : ''; return `<tr><td class="s">${s}</td><td class="n"><span class="dot ${k}"></span>${esc(p.n)}<small>${esc(p.t)}</small>${p.ow < 5 && p !== q ? '<span class="lowtag">LOW</span>' : ''}</td><td class="r">${money(p.s)}</td><td class="r">${p.pr.toFixed(1)}</td><td class="r">${pct(p.ow)}</td></tr>`; }).join('') + `</table><div class="lu-foot"><p>${bent.length ? 'Bends: ' + bent.map(r => esc(bentLabel(r, c))).join(', ') + '.' : 'Keeps all nine rules.'}</p><button type="button" class="btn" data-copy="${i}">Copy lineup</button></div></div>`;
+        h += `<div class="lu-body"><table>` + SW.slots(c.L).map(([s, p]) => { const k = M.of(p.t); return `<tr><td class="s">${s}</td><td class="n"><span class="dot" style="background:${k};border-color:${k}"></span>${esc(p.n)}<small>${esc(p.t)}</small>${p.ow < 5 && p !== q ? '<span class="lowtag">LOW</span>' : ''}</td><td class="r">${money(p.s)}</td><td class="r">${p.pr.toFixed(1)}</td><td class="r">${pct(p.ow)}</td></tr>`; }).join('') + `</table><div class="lu-foot"><p>${bent.length ? 'Bends: ' + bent.map(r => esc(bentLabel(r, c))).join(', ') + '.' : 'Keeps all nine rules.'}</p><button type="button" class="btn" data-copy="${i}">Copy lineup</button></div></div>`;
       }
       return h + '</article>';
     }).join('');
@@ -550,6 +572,7 @@ const SW = (() => {
   });
   $('#restore').addEventListener('click', () => { st.players = BUILT; st.built = true; st.locks.clear(); st.cuts.clear(); st.pick = null; st.qb = defaultQB(); $('#file').value = ''; $('#fnote').textContent = ''; $('#restore').hidden = true; slateLine(); spin(); });
 
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderAll()); } catch (e) {}
   st.qb = defaultQB(); segSync(); sortSync(); slateLine(); spin();
 })();
 </script>
