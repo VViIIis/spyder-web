@@ -73,7 +73,7 @@ button,input,select{font:inherit;color:inherit}
 
 /* main grid */
 .main{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:1020px){.main{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:start}.webcol{position:sticky;top:12px}}
+@media (min-width:1020px){.main{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:start}.webcol{position:sticky;top:12px}.webcol.nosticky{position:static}}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px}
 .webhead{padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .webhead h3{font:700 17px/1.2 var(--disp);margin:0}
@@ -133,7 +133,7 @@ button.chip{cursor:pointer}
 .chip.fit{border-color:var(--line);color:var(--muted);background:transparent}
 
 /* controls */
-.ctl{display:grid;gap:14px;padding:14px 16px;border-top:1px solid var(--line);grid-template-columns:1fr}
+.ctl{display:grid;gap:14px;padding:14px 16px;margin-top:12px;grid-template-columns:1fr}
 @media (min-width:560px){.ctl{grid-template-columns:1.3fr auto auto;align-items:end}}
 .ctl label{display:block;font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
 .pull{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink2)}
@@ -144,7 +144,7 @@ button.chip{cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 
 /* rules */
-.rules{margin-top:16px}
+.rules{margin-top:34px}
 .rules summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .rules summary::-webkit-details-marker{display:none}
 .rules summary b{font:700 15px/1.2 var(--disp)}
@@ -186,7 +186,7 @@ button.chip{cursor:pointer}
 .empty{padding:28px 18px;text-align:center;color:var(--ink2);border:1px dashed var(--line);border-radius:12px}
 
 /* own numbers + footer */
-.byo{margin-top:34px}
+.byo{margin-top:12px}
 .byo summary{cursor:pointer;padding:14px 16px;font:700 15px/1.2 var(--disp)}
 .byo .in{padding:0 16px 16px;color:var(--ink2);font-size:14px;max-width:72ch}
 .byo .in p{margin:0 0 10px}
@@ -218,6 +218,11 @@ footer p{margin:0 0 6px}
   <div class="step"><i>1</i><h2>Pick the quarterback</h2><span>The dot marks under 10% projected ownership</span></div>
   <div class="qbar"><label class="tog"><input type="checkbox" id="u10"> Under 10% owned only</label></div>
   <div class="qbs" id="qbs"></div>
+  <div class="panel ctl">
+      <div><label for="pull">How hard the rules pull</label><div class="pull"><span>Loose</span><input type="range" id="pull" min="0" max="100" step="5" value="70"><span>Tight</span></div></div>
+      <div><label>Lineups</label><div class="seg" id="nseg"><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button><button type="button" data-n="40">40</button></div></div>
+      <div><button type="button" class="btn pri" id="respin">Respin the web</button></div>
+  </div>
 
   <div class="main">
     <div class="webcol">
@@ -229,13 +234,7 @@ footer p{margin:0 0 6px}
         <div class="legend" id="legend"></div>
         <div class="held" id="held"></div>
         <div class="info" id="info" aria-live="polite"></div>
-        <div class="ctl">
-          <div><label for="pull">How hard the rules pull</label><div class="pull"><span>Loose</span><input type="range" id="pull" min="0" max="100" step="5" value="70"><span>Tight</span></div></div>
-          <div><label>Lineups</label><div class="seg" id="nseg"><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button><button type="button" data-n="40">40</button></div></div>
-          <div><button type="button" class="btn pri" id="respin">Respin the web</button></div>
-        </div>
       </div>
-      <details class="panel rules" id="rules"><summary><b>The nine build rules</b><span id="rsum"></span></summary><div id="rlist"></div></details>
     </div>
     <div class="listcol">
       <div class="step"><i>3</i><h2>Take a lineup</h2><span>Tap one to trace its thread</span></div>
@@ -243,6 +242,8 @@ footer p{margin:0 0 6px}
       <div id="list"></div>
     </div>
   </div>
+
+  <details class="panel rules" id="rules"><summary><b>The nine build rules</b><span id="rsum"></span></summary><div id="rlist"></div></details>
 
   <details class="panel byo" id="ownbox">
     <summary>Bring your own projections</summary>
@@ -464,7 +465,18 @@ const SW = (() => {
     R.lineups.sort(st.sort === 'proj' ? (a, b) => b.proj - a.proj || b.fit - a.fit : (a, b) => b.fit - a.fit || b.proj - a.proj);
     st.sel = s ? R.lineups.indexOf(s) : -1; st.open = o ? R.lineups.indexOf(o) : -1;
   }
-  function renderAll() { renderQBs(); renderWeb(); renderStepper(); renderHeld(); renderInfo(); renderRules(); renderList(); }
+  function renderAll() { renderQBs(); renderWeb(); renderStepper(); renderHeld(); renderInfo(); renderRules(); renderList(); fitWeb(true); }
+  // On a wide screen the web column is pinned beside the lineups. Shrink the web until the whole column fits the window, so nothing in it is stuck out of reach.
+  const wide = matchMedia('(min-width:1020px)');
+  function fitWeb(reset) {
+    const col = $('.webcol'); if (!st.res) return;
+    if (reset && st.webCap) { st.webCap = 0; renderWeb(); }
+    col.classList.remove('nosticky'); if (!wide.matches) return;
+    for (let i = 0; i < 4; i++) { const svg = $('#web svg'); if (!svg) return; const over = col.getBoundingClientRect().height - (window.innerHeight - 24); if (over <= 1) return;
+      const w = Math.floor(svg.getBoundingClientRect().width - over / .8) - 2; if (w < 320) break; st.webCap = w; renderWeb(); }
+    if (col.getBoundingClientRect().height > window.innerHeight - 22) col.classList.add('nosticky');
+  }
+  let fz; window.addEventListener('resize', () => { clearTimeout(fz); fz = setTimeout(() => fitWeb(true), 120); });
 
   // ---- 1. quarterbacks
   function renderQBs() {
@@ -489,7 +501,7 @@ const SW = (() => {
   function renderWeb() {
     const host = $('#web'), R = st.res;
     if (!R) { host.innerHTML = `<div class="empty" style="margin:16px 10px">${esc(st.err || 'Pick a quarterback to spin the web.')}</div>`; $('#wtitle').textContent = ''; $('#wsub').textContent = ''; $('#wnote').textContent = ''; $('#legend').innerHTML = ''; return; }
-    const W = Math.max(280, Math.min(host.clientWidth - 12, 660)), small = W < 520, nSp = small ? 12 : 18;
+    const W = Math.max(280, Math.min(host.clientWidth - 12, 660, st.webCap || 660)), small = W < 520, nSp = small ? 12 : 18;
     const padT = small ? 40 : 48, padB = small ? 36 : 40, cx = W / 2, R3 = W * (small ? .40 : .42), R2 = R3 * .68, R1 = R3 * .37, cy = padT + R3, H = padT + 2 * R3 + padB;
     const fs = small ? 10 : 12, fs2 = small ? 8.5 : 10, rad = e => (small ? 5.5 : 7) + (small ? 9 : 12) * Math.sqrt(e), M = matchup(R.qb);
     const A = i => (-90 + i * 360 / nSp) * Math.PI / 180, pt = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)], f = n => n.toFixed(1);
@@ -520,8 +532,8 @@ const SW = (() => {
     const line = c ? `${last(R.qb)} + ${c.mates.length ? c.mates.map(last).join(', ') : 'no teammates'}${bb.length ? ' · back ' + bb.map(last).join(', ') : ''}` : 'Step through to trace each one';
     el.innerHTML = `<button type="button" class="nav" data-step="-1" aria-label="Previous lineup">‹</button><div class="cur" aria-live="polite"><b>${c ? `Lineup ${st.sel + 1} of ${n} · fit ${c.fit}` : `All ${n} lineups`}</b><span>${esc(line)}</span></div><button type="button" class="nav" data-step="1" aria-label="Next lineup">›</button>`;
   }
-  $('#stepper').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (!b || !st.res) return; const n = st.res.lineups.length, d = +b.dataset.step; let i = st.sel < 0 ? (d > 0 ? 0 : n - 1) : st.sel + d; if (i < 0 || i >= n) i = -1; st.sel = i; st.open = i; renderWeb(); renderStepper(); renderList(); const k = $(`#stepper [data-step="${d}"]`); if (k) k.focus({ preventScroll: true }); });
-  const pickNode = e => { const g = e.target.closest('.node'); if (!g) return; st.pick = st.pick === g.dataset.n ? null : g.dataset.n; renderWeb(); renderInfo(); };
+  $('#stepper').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (!b || !st.res) return; const n = st.res.lineups.length, d = +b.dataset.step; let i = st.sel < 0 ? (d > 0 ? 0 : n - 1) : st.sel + d; if (i < 0 || i >= n) i = -1; st.sel = i; st.open = i; renderWeb(); renderStepper(); renderList(); fitWeb(false); const k = $(`#stepper [data-step="${d}"]`); if (k) k.focus({ preventScroll: true }); });
+  const pickNode = e => { const g = e.target.closest('.node'); if (!g) return; st.pick = st.pick === g.dataset.n ? null : g.dataset.n; renderWeb(); renderInfo(); fitWeb(false); };
   $('#web').addEventListener('click', pickNode);
   $('#web').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const n = e.target.closest('.node'); pickNode(e); if (n) { const g = [...document.querySelectorAll('#web .node')].find(x => x.dataset.n === n.dataset.n); if (g) g.focus(); } } });
   let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(renderWeb, 80); }).observe($('#web'));
