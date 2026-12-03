@@ -146,7 +146,9 @@ button.chip{cursor:pointer}
 
 /* lineups */
 .listhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-.listhead p{margin:0;color:var(--muted);font-size:13px}
+.listhead p{margin:0;color:var(--muted);font-size:13px;flex:1 1 100%}
+.sortrow[hidden]{display:none}
+.sortrow{display:flex;align-items:center;gap:8px;font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .lu{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
 .lu.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .lu-head{all:unset;box-sizing:border-box;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;width:100%;padding:11px 14px;cursor:pointer}
@@ -219,7 +221,7 @@ footer p{margin:0 0 6px}
     </div>
     <div class="listcol">
       <div class="step"><i>3</i><h2>Take a lineup</h2><span>Tap one to trace its thread</span></div>
-      <div class="listhead"><p id="lsum"></p><button type="button" class="btn" id="copyall">Copy all for DraftKings upload</button></div>
+      <div class="listhead"><p id="lsum"></p><div class="sortrow" id="sortrow"><span>Sort by</span><div class="seg" id="sseg"><button type="button" data-s="fit">Fit</button><button type="button" data-s="proj">Projection</button></div></div><button type="button" class="btn" id="copyall">Copy all for DraftKings upload</button></div>
       <div id="list"></div>
     </div>
   </div>
@@ -402,7 +404,7 @@ const SW = (() => {
   const SUF = /^(jr\.?|sr\.?|ii|iii|iv|v)$/i;
   const last = p => { if (p.p === 'DST') return p.n.trim(); const t = p.n.trim().split(/\s+/); if (t.length > 2 && SUF.test(t[t.length - 1])) t.pop(); const l = t[t.length - 1]; return t.length > 2 && /^(st\.?|de|van|von)$/i.test(t[t.length - 2]) ? t[t.length - 2] + ' ' + l : l; };
   const BUILT = SW.fromCompact(SLATE);
-  const st = { players: BUILT, built: true, qb: null, n: 20, pull: 0.7, seed: 7, locks: new Set(), cuts: new Set(), sel: -1, open: -1, pick: null, res: null, u10: false, err: '' };
+  const st = { players: BUILT, built: true, qb: null, n: 20, sort: 'fit', pull: 0.7, seed: 7, locks: new Set(), cuts: new Set(), sel: -1, open: -1, pick: null, res: null, u10: false, err: '' };
   const qbsSorted = () => st.players.filter(p => p.p === 'QB' && p.pr >= 10).sort((a, b) => b.pr - a.pr);
   const defaultQB = () => { const q = qbsSorted(); return (q.find(p => p.ow < 10) || q[0]).n; };
 
@@ -410,7 +412,12 @@ const SW = (() => {
     st.err = '';
     try { st.res = SW.generate(st.players, st.qb, { n: st.n, pull: st.pull, seed: st.seed, locks: st.locks, cuts: st.cuts }); }
     catch (e) { st.res = null; st.err = e.message; }
-    st.sel = -1; st.open = -1; renderAll();
+    st.sel = -1; st.open = -1; sortLineups(); renderAll();
+  }
+  function sortLineups() {
+    const R = st.res; if (!R) return; const s = R.lineups[st.sel], o = R.lineups[st.open];
+    R.lineups.sort(st.sort === 'proj' ? (a, b) => b.proj - a.proj || b.fit - a.fit : (a, b) => b.fit - a.fit || b.proj - a.proj);
+    st.sel = s ? R.lineups.indexOf(s) : -1; st.open = o ? R.lineups.indexOf(o) : -1;
   }
   function renderAll() { renderQBs(); renderWeb(); renderHeld(); renderInfo(); renderRules(); renderList(); }
 
@@ -481,6 +488,8 @@ const SW = (() => {
   const segSync = () => document.querySelectorAll('#nseg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === st.n)));
   $('#nseg').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; st.n = +b.dataset.n; segSync(); spin(); });
   $('#respin').addEventListener('click', () => { st.seed++; spin(); });
+  const sortSync = () => document.querySelectorAll('#sseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === st.sort)));
+  $('#sseg').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b || b.dataset.s === st.sort) return; st.sort = b.dataset.s; sortSync(); sortLineups(); renderWeb(); renderList(); });
 
   // ---- rules
   function renderRules() {
@@ -496,15 +505,15 @@ const SW = (() => {
   const bentLabel = (r, c) => ({ qb10: 'QB at 10% or more', stack2: c.mates.length === 0 ? 'no teammates' : c.mates.length === 1 ? 'one teammate' : c.mates.length + ' teammates', norb: 'own running back', bb: 'no bring-back', low: c.lowOut.length + ' long shots', chalk: 'under 100% owned', offense: 'avoided offense', dst: 'defense vs QB', salary: money(SW.CAP - c.sal) + ' unspent' }[r.id]);
   function renderList() {
     const R = st.res, box = $('#list');
-    if (!R || !R.lineups.length) { box.innerHTML = `<div class="empty">${esc(st.err || 'No lineup fits those locks under the salary cap. Clear a lock and the web will respin.')}</div>`; $('#lsum').textContent = ''; $('#copyall').hidden = true; return; }
-    $('#copyall').hidden = false;
+    if (!R || !R.lineups.length) { box.innerHTML = `<div class="empty">${esc(st.err || 'No lineup fits those locks under the salary cap. Clear a lock and the web will respin.')}</div>`; $('#lsum').textContent = ''; $('#copyall').hidden = true; $('#sortrow').hidden = true; return; }
+    $('#copyall').hidden = false; $('#sortrow').hidden = false;
     const pr = R.lineups.map(c => c.proj); $('#lsum').textContent = `${R.lineups.length} lineups · ${Math.min(...pr).toFixed(1)} to ${Math.max(...pr).toFixed(1)} projected`;
     box.innerHTML = R.lineups.map((c, i) => {
       const q = R.qb, bb = c.L.filter(p => p.t === q.o && p.p !== 'DST'), bent = c.rules.filter(r => !r.ok), open = st.open === i;
       const title = `${esc(last(q))} + ${c.mates.length ? c.mates.map(p => esc(last(p))).join(', ') : 'no teammates'}` + (bb.length ? ` <em>· back ${bb.map(p => esc(last(p))).join(', ')}</em>` : '');
       let h = `<article class="lu${st.sel === i ? ' sel' : ''}"><button type="button" class="lu-head" data-i="${i}" aria-expanded="${open}"><span class="fitb"><b>${c.fit}</b><small>fit</small></span><span class="lu-t">${title}</span><span class="lu-m"><span>${c.proj.toFixed(1)} pts</span><span>${money(c.sal)}</span><span>${c.own.toFixed(0)}% owned</span>${bent.length ? bent.map(r => `<span class="chip bent">${esc(bentLabel(r, c))}</span>`).join('') : '<span class="chip fit">keeps all nine</span>'}</span></button>`;
       if (open) {
-        h += `<div class="lu-body"><table>` + SW.slots(c.L).map(([s, p]) => { const k = p === q || c.mates.includes(p) ? 'a' : bb.includes(p) ? 'b' : ''; return `<tr><td class="s">${s}</td><td class="n"><span class="dot ${k}"></span>${esc(p.n)}<small>${esc(p.t)}</small>${p.ow < 5 && p !== q ? '<span class="lowtag">LOW</span>' : ''}</td><td class="r">${money(p.s)}</td><td class="r">${p.pr.toFixed(1)}</td><td class="r">${pct(p.ow)}</td></tr>`; }).join('') + `</table><div class="lu-foot"><p>${bent.length ? 'Bends: ' + bent.map(r => esc(SW.RULES.find(x => x.id === r.id).label.toLowerCase())).join('; ') + '.' : 'Keeps all nine rules.'}</p><button type="button" class="btn" data-copy="${i}">Copy lineup</button></div></div>`;
+        h += `<div class="lu-body"><table>` + SW.slots(c.L).map(([s, p]) => { const k = p === q || c.mates.includes(p) ? 'a' : bb.includes(p) ? 'b' : ''; return `<tr><td class="s">${s}</td><td class="n"><span class="dot ${k}"></span>${esc(p.n)}<small>${esc(p.t)}</small>${p.ow < 5 && p !== q ? '<span class="lowtag">LOW</span>' : ''}</td><td class="r">${money(p.s)}</td><td class="r">${p.pr.toFixed(1)}</td><td class="r">${pct(p.ow)}</td></tr>`; }).join('') + `</table><div class="lu-foot"><p>${bent.length ? 'Bends: ' + bent.map(r => esc(bentLabel(r, c))).join(', ') + '.' : 'Keeps all nine rules.'}</p><button type="button" class="btn" data-copy="${i}">Copy lineup</button></div></div>`;
       }
       return h + '</article>';
     }).join('');
@@ -536,7 +545,7 @@ const SW = (() => {
   });
   $('#restore').addEventListener('click', () => { st.players = BUILT; st.built = true; st.locks.clear(); st.cuts.clear(); st.pick = null; st.qb = defaultQB(); $('#file').value = ''; $('#fnote').textContent = ''; $('#restore').hidden = true; slateLine(); spin(); });
 
-  st.qb = defaultQB(); segSync(); slateLine(); spin();
+  st.qb = defaultQB(); segSync(); sortSync(); slateLine(); spin();
 })();
 </script>
 </body>
