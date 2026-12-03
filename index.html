@@ -86,6 +86,17 @@ button,input,select{font:inherit;color:inherit}
 .frame.spoke{stroke-width:.8}
 .strand{stroke:var(--ink2);stroke-linecap:round;fill:none}
 .thread{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.thread.draw{stroke-dasharray:1;animation:draw .5s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.thread.draw{animation:none;stroke-dasharray:none}}
+.stepper{display:flex;align-items:center;gap:10px;padding:2px 14px 12px}
+.stepper:empty{display:none}
+.stepper .nav{flex:none;width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--raise);font:600 20px/1 var(--body);cursor:pointer;padding:0 0 3px}
+.stepper .nav:hover{border-color:var(--muted)}
+.stepper .nav:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stepper .cur{flex:1;min-width:0;text-align:center}
+.stepper .cur b{display:block;font:600 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stepper .cur span{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .node{cursor:pointer;outline:none}
 .node .halo{fill:none;stroke:none}
 .node .c{fill:var(--surface);stroke:var(--tc,var(--ink2));stroke-width:1.8}
@@ -208,6 +219,7 @@ footer p{margin:0 0 6px}
       <div class="panel">
         <div class="webhead"><h3 id="wtitle"></h3><p id="wsub"></p><p class="wnote" id="wnote"></p></div>
         <div id="web" aria-label="Web of the players in the generated lineups"></div>
+        <div class="stepper" id="stepper"></div>
         <div class="legend" id="legend"></div>
         <div class="held" id="held"></div>
         <div class="info" id="info" aria-live="polite"></div>
@@ -445,7 +457,7 @@ const SW = (() => {
     R.lineups.sort(st.sort === 'proj' ? (a, b) => b.proj - a.proj || b.fit - a.fit : (a, b) => b.fit - a.fit || b.proj - a.proj);
     st.sel = s ? R.lineups.indexOf(s) : -1; st.open = o ? R.lineups.indexOf(o) : -1;
   }
-  function renderAll() { renderQBs(); renderWeb(); renderHeld(); renderInfo(); renderRules(); renderList(); }
+  function renderAll() { renderQBs(); renderWeb(); renderStepper(); renderHeld(); renderInfo(); renderRules(); renderList(); }
 
   // ---- 1. quarterbacks
   function renderQBs() {
@@ -466,6 +478,7 @@ const SW = (() => {
     const ord = { RB: 0, WR: 1, TE: 2, DST: 3 }; show.sort((a, b) => ord[a.p] - ord[b.p] || (R.expo.get(b.n) || 0) - (R.expo.get(a.n) || 0));
     return { r1: R.mates, r2: R.opps, r3: show, hidden: others.length - show.length, selSet };
   }
+  let shownSel = -1;
   function renderWeb() {
     const host = $('#web'), R = st.res;
     if (!R) { host.innerHTML = `<div class="empty" style="margin:16px 10px">${esc(st.err || 'Pick a quarterback to spin the web.')}</div>`; $('#wtitle').textContent = ''; $('#wsub').textContent = ''; $('#wnote').textContent = ''; $('#legend').innerHTML = ''; return; }
@@ -481,18 +494,26 @@ const SW = (() => {
     for (const r of [R1 * .5, R1, (R1 + R2) / 2, R2, (R2 + R3) / 2, R3]) s += `<path class="frame" d="${ring(r)}"/>`;
     const sel = N.selSet;
     if (!sel) for (const n of nodes) if (n.e > 0) s += `<line class="strand" style="stroke:${n.col}" x1="${f(cx)}" y1="${f(cy)}" x2="${f(n.x)}" y2="${f(n.y)}" stroke-width="${f(.7 + 3.3 * n.e)}" opacity="${f(.22 + .6 * n.e)}"/>`;
-    if (sel) { const on = nodes.filter(n => sel.has(n.p.n)), k = { r1: 0, r2: 1, r3: 2 }; on.sort((a, b) => k[a.cls] - k[b.cls] || a.a - b.a); s += `<path class="thread" style="stroke:${M.A}" d="M${f(cx)},${f(cy)}${on.map(n => `L${f(n.x)},${f(n.y)}`).join('')}Z"/>`; }
+    if (sel) { const on = nodes.filter(n => sel.has(n.p.n)), k = { r1: 0, r2: 1, r3: 2 }; on.sort((a, b) => k[a.cls] - k[b.cls] || a.a - b.a); s += `<path class="thread${st.sel !== shownSel ? ' draw' : ''}" pathLength="1" style="stroke:${M.A}" d="M${f(cx)},${f(cy)}${on.map(n => `L${f(n.x)},${f(n.y)}`).join('')}Z"/>`; }
     for (const n of nodes) {
       const p = n.p, r = rad(n.e), up = n.cls === 'r3' && Math.sin(n.a) < -.3, cls = ['node', n.cls, n.e > 0 ? 'used' : 'zero', st.locks.has(p.n) ? 'lock' : '', st.cuts.has(p.n) ? 'cut' : '', sel && !sel.has(p.n) ? 'dim' : '', st.pick === p.n ? 'pick' : ''].join(' ');
       const y1 = up ? n.y - r - fs2 - 7 : n.y + r + fs + 2, y2 = up ? n.y - r - 5 : n.y + r + fs + fs2 + 4;
       s += `<g class="${cls}" style="--tc:${n.col}" tabindex="0" role="button" data-n="${esc(p.n)}" aria-label="${esc(p.n)}, ${p.p}, ${pct(p.ow)} owned, in ${Math.round(n.e * R.lineups.length)} of ${R.lineups.length} lineups"><circle class="halo" cx="${f(n.x)}" cy="${f(n.y)}" r="${f(r + 5)}" fill="none" stroke="none"/><circle class="c" cx="${f(n.x)}" cy="${f(n.y)}" r="${f(r)}"/><text x="${f(n.x)}" y="${f(y1)}" font-size="${fs}">${esc(last(p))}</text><text class="sub" x="${f(n.x)}" y="${f(y2)}" font-size="${fs2}">${p.p} ${pct(p.ow)}</text></g>`;
     }
     const qr = small ? 15 : 19; s += `<g class="qbnode"><circle style="fill:${M.A}" cx="${f(cx)}" cy="${f(cy)}" r="${qr}"/><text style="fill:${lum(M.A) > .3 ? '#0b0d11' : '#ffffff'}" x="${f(cx)}" y="${f(cy + 4)}">QB</text></g></svg>`;
-    host.innerHTML = s;
+    host.innerHTML = s; shownSel = st.sel;
     const q = R.qb; $('#wtitle').textContent = q.n + '’s web';
     $('#wnote').textContent = [R.catchers < 2 ? `${q.t} has ${R.catchers === 1 ? 'only one pass catcher' : 'no pass catcher'} projected for ${SW.FLOOR.WR}+ points, so these lineups bend the two-teammate rule rather than play a weak one.` : '', q.o && R.backs < 1 ? `${q.o} has nobody projected high enough to count as a bring-back.` : ''].filter(Boolean).join(' '); $('#wsub').textContent = `${q.t}${q.o ? ' vs ' + q.o : ''} · ${money(q.s)} · ${q.pr.toFixed(1)} pts · ${pct(q.ow)} owned`;
     $('#legend').innerHTML = `<span><i style="background:${M.A}"></i>Inner ring: ${esc(q.t)} teammates</span>` + (q.o ? `<span><i style="background:${M.B}"></i>Middle ring: ${esc(q.o)} bring-backs</span>` : '') + `<span><i class="multi" style="--c1:${teamCol('KC')};--c2:${teamCol('LAC')};--c3:${teamCol('PIT')}"></i>Outer ring: the ${N.r3.length} most-used others, in team colors${N.hidden > 0 ? ` (${N.hidden} more in the lineups)` : ''}</span><span>% is projected ownership</span>`;
   }
+  // step through the lineups from under the web
+  function renderStepper() {
+    const R = st.res, el = $('#stepper'); if (!R || !R.lineups.length) { el.innerHTML = ''; return; }
+    const n = R.lineups.length, c = st.sel >= 0 ? R.lineups[st.sel] : null, bb = c ? c.L.filter(p => p.t === R.qb.o && p.p !== 'DST') : [];
+    const line = c ? `${last(R.qb)} + ${c.mates.length ? c.mates.map(last).join(', ') : 'no teammates'}${bb.length ? ' · back ' + bb.map(last).join(', ') : ''}` : 'Step through to trace each one';
+    el.innerHTML = `<button type="button" class="nav" data-step="-1" aria-label="Previous lineup">‹</button><div class="cur" aria-live="polite"><b>${c ? `Lineup ${st.sel + 1} of ${n} · fit ${c.fit}` : `All ${n} lineups`}</b><span>${esc(line)}</span></div><button type="button" class="nav" data-step="1" aria-label="Next lineup">›</button>`;
+  }
+  $('#stepper').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (!b || !st.res) return; const n = st.res.lineups.length, d = +b.dataset.step; let i = st.sel < 0 ? (d > 0 ? 0 : n - 1) : st.sel + d; if (i < 0 || i >= n) i = -1; st.sel = i; st.open = i; renderWeb(); renderStepper(); renderList(); const k = $(`#stepper [data-step="${d}"]`); if (k) k.focus({ preventScroll: true }); });
   const pickNode = e => { const g = e.target.closest('.node'); if (!g) return; st.pick = st.pick === g.dataset.n ? null : g.dataset.n; renderWeb(); renderInfo(); };
   $('#web').addEventListener('click', pickNode);
   $('#web').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const n = e.target.closest('.node'); pickNode(e); if (n) { const g = [...document.querySelectorAll('#web .node')].find(x => x.dataset.n === n.dataset.n); if (g) g.focus(); } } });
@@ -516,7 +537,7 @@ const SW = (() => {
   $('#nseg').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; st.n = +b.dataset.n; segSync(); spin(); });
   $('#respin').addEventListener('click', () => { st.seed++; spin(); });
   const sortSync = () => document.querySelectorAll('#sseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === st.sort)));
-  $('#sseg').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b || b.dataset.s === st.sort) return; st.sort = b.dataset.s; sortSync(); sortLineups(); renderWeb(); renderList(); });
+  $('#sseg').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b || b.dataset.s === st.sort) return; st.sort = b.dataset.s; sortSync(); sortLineups(); renderWeb(); renderStepper(); renderList(); });
 
   // ---- rules
   function renderRules() {
@@ -547,7 +568,7 @@ const SW = (() => {
   }
   $('#list').addEventListener('click', e => {
     const cp = e.target.closest('[data-copy]'); if (cp) { const c = st.res.lineups[+cp.dataset.copy]; copy(SW.slots(c.L).map(([s, p]) => `${s.padEnd(5)}${p.n} (${p.t}) ${money(p.s)}`).join('\n') + `\n${money(c.sal)} · ${c.proj.toFixed(1)} projected`, cp, 'Copy lineup'); return; }
-    const b = e.target.closest('.lu-head'); if (!b) return; const i = +b.dataset.i; if (st.open === i) { st.open = -1; st.sel = -1; } else { st.open = i; st.sel = i; } renderWeb(); renderList();
+    const b = e.target.closest('.lu-head'); if (!b) return; const i = +b.dataset.i; if (st.open === i) { st.open = -1; st.sel = -1; } else { st.open = i; st.sel = i; } renderWeb(); renderStepper(); renderList();
   });
   $('#copyall').addEventListener('click', e => {
     const L = st.res.lineups, ids = L.every(c => c.L.every(p => p.id));
