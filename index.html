@@ -51,6 +51,7 @@ button,input,select{font:inherit;color:inherit}
 .word b{color:var(--accent);font-weight:700}
 .tag{margin:10px 0 0;max-width:62ch;color:var(--ink2);font-size:16px;text-wrap:pretty}
 .slate{margin:10px 0 0;font:400 12px/1.5 var(--mono);color:var(--muted)}
+.jump{margin:12px 0 0;font-size:14px}.jump a{color:var(--accent);font-weight:600;text-underline-offset:3px}
 .step{display:flex;align-items:baseline;gap:10px;margin:30px 0 12px}
 .step i{font:600 12px/1 var(--mono);font-style:normal;color:var(--accent);border:1px solid var(--accent);border-radius:50%;width:22px;height:22px;display:inline-grid;place-items:center;flex:none;transform:translateY(-2px)}
 .step h2{font:700 19px/1.2 var(--disp);margin:0;letter-spacing:-.01em}
@@ -144,6 +145,29 @@ button.chip{cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 
 /* rules */
+.grade{padding:14px 16px 16px;display:grid;gap:16px}
+.gin label{display:block;font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.gin textarea{width:100%;background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:400 14px/1.45 var(--body);color:var(--ink);resize:vertical;min-height:112px}
+.gin textarea:focus-visible,.gin input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grade .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.gin input[type=text]{flex:1 1 200px;min-width:0;background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:400 13px/1.3 var(--body)}
+.gout{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
+.gout[hidden]{display:none}
+@media (min-width:760px){.gout{grid-template-columns:minmax(0,460px) minmax(0,1fr)}}
+.gout img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.gact p{margin:0;color:var(--ink2);font-size:14px}
+.gact .ghint,.gin .ghint{color:var(--muted);font-size:12.5px;margin-top:10px}
+.gact a.btn{text-decoration:none;display:inline-block;color:var(--ink)}.gact a.btn[hidden]{display:none}
+.gact #gsum{font:700 17px/1.3 var(--disp);color:var(--ink)}
+.gcheck{list-style:none;margin:12px 0 4px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.gcheck li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:2px 10px;padding:9px 12px;border-top:1px solid var(--line);align-items:center}
+.gcheck li:first-child{border-top:0}
+.gcheck svg{width:20px;height:20px;display:block}
+.gcheck b{font-weight:500;font-size:14px;color:var(--ink2)}
+.gcheck .bent b{font-weight:600;color:var(--ink)}
+.gcheck .pts{font:600 12px/1 var(--mono);color:var(--back);white-space:nowrap}
+.gcheck small{grid-column:2/-1;color:var(--muted);font-size:12.5px;line-height:1.45}
+.gcheck .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .rules{margin-top:34px}
 .rules summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .rules summary::-webkit-details-marker{display:none}
@@ -213,6 +237,7 @@ footer p{margin:0 0 6px}
     </div>
     <p class="tag">Pick a quarterback the field is passing on. The web spins single-entry lineups around him, each one scored against nine build rules and free to bend the ones it has to.</p>
     <p class="slate" id="slate"></p>
+    <p class="jump"><a href="#grade">Already built a lineup? Check it against the nine rules</a></p>
   </header>
 
   <div class="step"><i>1</i><h2>Pick the quarterback</h2><span>The dot marks under 10% projected ownership</span></div>
@@ -240,6 +265,21 @@ footer p{margin:0 0 6px}
       <div class="step"><i>3</i><h2>Take a lineup</h2><span>Tap one to trace its thread</span></div>
       <div class="listhead"><p id="lsum"></p><div class="sortrow" id="sortrow"><span>Sort by</span><div class="seg" id="sseg"><button type="button" data-s="fit">Fit</button><button type="button" data-s="proj">Projection</button></div></div><button type="button" class="btn" id="copyall">Copy all for DraftKings upload</button></div>
       <div id="list"></div>
+    </div>
+  </div>
+
+  <div class="step" id="grade"><i>4</i><h2>Check your own lineup</h2><span>Every rule it keeps or bends, and a card to share</span></div>
+  <div class="panel grade">
+    <div class="gin">
+      <label for="gtext">Paste nine players</label>
+      <textarea id="gtext" rows="5" spellcheck="false" placeholder="Paste a lineup from DraftKings, or type nine names. Last names work."></textarea>
+      <div class="row"><input type="text" id="glabel" maxlength="36" placeholder="Label for the card (optional)" aria-label="Label for the card"><button type="button" class="btn pri" id="gbtn">Grade it</button><button type="button" class="btn" id="gdemo">Try the top lineup above</button></div>
+      <p class="ghint" id="gown"></p>
+      <p class="note" id="gnote" aria-live="polite"></p>
+    </div>
+    <div class="gout" id="gout" hidden>
+      <img id="gimg" alt="">
+      <div class="gact"><p id="gsum"></p><ul class="gcheck" id="gcheck" aria-label="The nine rules, checked against your lineup"></ul><div class="row"><button type="button" class="btn pri" id="gshare" hidden>Share</button><a class="btn" id="gsave" download="spyder-web-lineup.png">Save image</a></div><p class="ghint" id="ghint">On a phone you can also press and hold the image to save it.</p></div>
     </div>
   </div>
 
@@ -333,7 +373,7 @@ const SW = (() => {
   function evaluate(L, qb) {
     const mates = L.filter(p => p !== qb && p.t === qb.t && isSkill(p)), core = mates.filter(playable), out = [], pen = {};
     const lowOut = L.filter(p => p !== qb && !mates.includes(p) && p.ow < 5), own = L.reduce((a, p) => a + p.ow, 0), sal = L.reduce((a, p) => a + p.s, 0);
-    const set = (id, bad, frac, note) => { pen[id] = bad ? frac : 0; out.push({ id, ok: !bad, note: note || '' }); };
+    const set = (id, bad, frac, note) => { pen[id] = bad ? frac : 0; out.push({ id, ok: !bad, note: note || '', cost: bad ? Math.round(RULES.find(r => r.id === id).w * frac) : 0 }); };
     set('qb10', qb.ow >= 10, 1, `${qb.ow.toFixed(0)}% owned`);
     set('stack2', core.length !== 2, core.length === 3 ? 0.5 : core.length === 1 ? 1 : 1.5, `${core.length} teammate${core.length === 1 ? '' : 's'}`);
     set('norb', mates.some(p => p.p === 'RB'), 1, '');
@@ -408,14 +448,36 @@ const SW = (() => {
     return { qb, lineups: out, expo, mates: matesAll.slice(0, 6), opps: oppAll.slice(0, 6), tried: seen.size, catchers: matesAll.filter(p => p.p !== 'RB' && playable(p)).length, backs: oppAll.filter(playable).length };
   }
   // DraftKings roster order. FLEX is the latest-kickoff, then most expensive, extra RB/WR/TE (keeps late swap open).
-  function slots(L) {
+  function slots(L, flex) {   // flex: the player a real entry had in its FLEX slot, when known
     const by = pos => L.filter(p => p.p === pos).sort((a, b) => b.s - a.s), rb = by('RB'), wr = by('WR'), te = by('TE');
     const extra = rb.length > 2 ? rb : wr.length > 3 ? wr : te.length > 1 ? te : []; let fx = null;
-    if (extra.length) fx = extra.slice().sort((a, b) => (b.k || '').localeCompare(a.k || '') || b.s - a.s)[0];
+    if (extra.length) fx = extra.includes(flex) ? flex : extra.slice().sort((a, b) => (b.k || '').localeCompare(a.k || '') || b.s - a.s)[0];
     const rest = pos => by(pos).filter(p => p !== fx);
     return [['QB', by('QB')[0]], ...rest('RB').map(p => ['RB', p]), ...rest('WR').map(p => ['WR', p]), ...rest('TE').map(p => ['TE', p]), ['FLEX', fx], ['DST', by('DST')[0]]].filter(x => x[1]);
   }
-  return { CAP, RULES, FLOOR, fromCompact, fromCSV, estimateOwn, evaluate, generate, slots };
+  // ---- grade a pasted lineup: find the slate's players in free text, then check it is a legal lineup
+  const nrm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[.'’`]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+  function findPlayers(text, P) {
+    let T = ' ' + nrm(text) + ' '; const hits = [];
+    const take = (key, p) => { if (!key) return false; const i = T.indexOf(' ' + key + ' '); if (i < 0) return false; hits.push({ p, i }); T = T.slice(0, i + 1) + '#'.repeat(key.length) + T.slice(i + 1 + key.length); return true; };
+    const order = P.slice().sort((a, b) => nrm(b.n).length - nrm(a.n).length || b.pr - a.pr);
+    for (const p of order) take(nrm(p.n), p);                       // full names, longest first
+    if (hits.length < 9) {                                          // then last names, when one player clearly owns the name
+      const byLast = new Map(), used = new Set(hits.map(h => h.p));
+      for (const p of P) { if (p.p === 'DST' || used.has(p)) continue; const l = nrm(p.n).split(' ').pop(); if (!byLast.has(l)) byLast.set(l, []); byLast.get(l).push(p); }
+      for (const [l, arr] of byLast) { if (hits.length >= 9) break; if (l.length < 4) continue; arr.sort((a, b) => b.pr - a.pr); if (arr.length > 1 && arr[1].pr > arr[0].pr * 0.6) continue; take(l, arr[0]); }
+    }
+    return [...new Set(hits.sort((a, b) => a.i - b.i).map(h => h.p))];
+  }
+  function lineupProblems(L) {
+    const c = { QB: 0, RB: 0, WR: 0, TE: 0, DST: 0 }, out = []; L.forEach(p => c[p.p]++);
+    if (L.length !== 9) out.push(`found ${L.length} player${L.length === 1 ? '' : 's'} and a lineup needs 9`);
+    if (c.QB !== 1) out.push(`${c.QB} quarterbacks (it needs 1)`); if (c.DST !== 1) out.push(`${c.DST} defenses (it needs 1)`);
+    if (L.length === 9 && c.QB === 1 && c.DST === 1 && (c.RB < 2 || c.WR < 3 || c.TE < 1)) out.push(`it needs at least 2 RB, 3 WR and 1 TE (found ${c.RB} RB, ${c.WR} WR, ${c.TE} TE)`);
+    const sal = L.reduce((a, p) => a + p.s, 0); if (L.length === 9 && sal > CAP) out.push(`it is $${(sal - CAP).toLocaleString('en-US')} over the salary cap`);
+    return out;
+  }
+  return { CAP, RULES, FLOOR, nrm, findPlayers, lineupProblems, fromCompact, fromCSV, estimateOwn, evaluate, generate, slots };
 })();
 </script>
 <script>const SLATE = {"week":13,"label":"Week 13 main slate, Sunday December 6","built":"Wed Dec 2","cols":["n","p","t","o","s","pr","ow","ce","id"],"players":[["Jahmyr Gibbs","RB","DET","ATL",10000,29.2,37.1,49.8,"45153915"],["Christian McCaffrey","RB","SF","NYG",8800,21.4,9.3,36.9,"45153917"],["Ja'Marr Chase","WR","CIN","CLE",8600,19.8,12.9,36,"45154167"],["Justin Jefferson","WR","MIN","CAR",8100,18.9,10.1,34.5,"45154169"],["Bijan Robinson","RB","ATL","DET",8000,23.9,46,41.4,"45153919"],["Amon-Ra St. Brown","WR","DET","ATL",7900,22.3,26.4,40.5,"45154171"],["James Cook III","RB","BUF","NE",7700,20.6,13.9,36,"45153921"],["Bucky Irving","RB","TB","LAC",7600,21.9,20.4,38.1,"45153923"],["Tee Higgins","WR","CIN","CLE",7600,15.6,1.8,28.9,"45154173"],["Jonah Coleman","RB","DEN","MIA",7500,19.9,5.9,34.6,"45153925"],["Christian Watson","WR","GB","NO",7500,18.3,6.2,33.8,"45154175"],["Joe Burrow","QB","CIN","CLE",7400,21.3,3.6,32.1,"45153842"],["Bhayshul Tuten","RB","JAX","CHI",7300,14.9,0.1,26.4,"45153927"],["Josh Allen","QB","BUF","NE",7200,22.4,4.2,33.6,"45153843"],["Chris Olave","WR","NO","GB",7200,15.2,8,28.5,"45154177"],["Malik Nabers","WR","NYG","SF",7100,16.1,13.1,30,"45154179"],["Chuba Hubbard","RB","CAR","MIN",7000,16.1,11.2,28.3,"45153929"],["Matthew Golden","WR","GB","NO",7000,18.2,8.2,33.4,"45154181"],["Brock Purdy","QB","SF","NYG",6900,21.1,0.8,31.7,"45153844"],["Trey McBride","TE","ARI","PHI",6700,16.4,9,30.5,"45154591"],["Caleb Williams","QB","CHI","JAX",6600,19.1,5.7,29.1,"45153845"],["Chase Brown","RB","CIN","CLE",6600,12.9,4.3,23,"45153931"],["DeVonta Smith","WR","PHI","ARI",6600,16.6,19.5,30.5,"45154185"],["Trevor Lawrence","QB","JAX","CHI",6500,19.1,8.6,29.2,"45153846"],["Tony Pollard","RB","TEN","WAS",6500,15.4,12.8,27.3,"45153933"],["Drake London","WR","ATL","DET",6500,19.1,36.4,35,"45154187"],["D'Andre Swift","RB","CHI","JAX",6400,15.5,12.5,27.5,"45153935"],["Tetairoa McMillan","WR","CAR","MIN",6400,14.7,6.1,27.5,"45154189"],["Jayden Daniels","QB","WAS","TEN",6300,21.6,13.1,32.7,"45153847"],["Chris Rodriguez Jr.","RB","JAX","CHI",6300,7.5,1,14.3,"45153937"],["George Kittle","TE","SF","NYG",6300,13.9,7.5,26.1,"45154593"],["Rhamondre Stevenson","RB","NE","BUF",6200,13.6,6.5,24.2,"45153939"],["Luther Burden III","WR","CHI","JAX",6200,15.8,9.7,29.5,"45154191"],["Jared Goff","QB","DET","ATL",6100,21.3,17.3,32.2,"45153848"],["Cam Skattebo","RB","NYG","SF",6100,9.4,3.3,17.4,"45153941"],["Stefon Diggs","WR","WAS","TEN",6100,14.7,10.8,27.3,"45154193"],["Jordan Love","QB","GB","NO",6000,21.5,6.4,32.8,"45153849"],["Josh Jacobs","RB","GB","NO",6000,13.3,12,23.6,"45153943"],["Carnell Tate","WR","TEN","WAS",6000,16,11.9,30,"45154195"],["Ollie Gordon II","RB","MIA","DEN",5900,11,1.8,20,"45153945"],["Jameson Williams","WR","DET","ATL",5900,14.3,8.3,26.8,"45154197"],["Kirk Cousins","QB","MIN","CAR",5800,17.8,2.8,27.5,"45153851"],["Omarion Hampton","RB","LAC","TB",5800,13,6.7,23.3,"45153947"],["Mike Evans","WR","SF","NYG",5800,16.6,12.6,30.6,"45154199"],["Cam Ward","QB","TEN","WAS",5700,15.9,3,24.9,"45153852"],["Aaron Jones Sr.","RB","MIN","CAR",5700,11.5,3.1,21,"45153949"],["Jakobi Meyers","WR","JAX","CHI",5700,11.4,5.6,21.9,"45154201"],["Bryce Young","QB","CAR","MIN",5600,16,1.1,25.4,"45153853"],["Saquon Barkley","RB","PHI","ARI",5600,10.8,2,19.6,"45153951"],["Jacory Croskey-Merritt","RB","WAS","TEN",5600,11.9,6.1,21.3,"45153953"],["DJ Moore","WR","BUF","NE",5600,13.8,7,26,"45154203"],["Isaiah Likely","TE","NYG","SF",5600,13.6,8.3,25.6,"45154595"],["Bo Nix","QB","DEN","MIA",5500,18.4,1.8,28.5,"45153854"],["Quinshon Judkins","RB","CLE","CIN",5500,11.8,3.2,21.8,"45153955"],["Deebo Samuel Sr.","WR","SF","NYG",5500,9,0.8,17.6,"45154205"],["Kyle Monangai","RB","CHI","JAX",5400,7.8,1.1,15,"45153959"],["Travis Etienne Jr.","RB","NO","GB",5400,11.1,2.2,20.1,"45153961"],["Jalen Coker","WR","CAR","MIN",5400,11.9,5.1,22.9,"45154207"],["J.J. McCarthy","QB","NYG","SF",5300,15.7,3.2,24.4,"45153856"],["Will Shipley","RB","PHI","ARI",5300,8.1,0.5,15.5,"45153963"],["Jaylen Waddle","WR","DEN","MIA",5300,13.4,2.1,25.5,"45154209"],["Justin Herbert","QB","LAC","TB",5200,13.6,0.5,21.7,"45153858"],["Jordan Mason","RB","MIN","CAR",5200,12.4,2.9,22.7,"45153967"],["Tyler Allgeier","RB","ARI","PHI",5200,11.8,2.5,21.2,"45153969"],["Rome Odunze","WR","CHI","JAX",5200,13.8,9.2,26.2,"45154211"],["Harold Fannin Jr.","TE","CLE","CIN",5200,11.7,4.5,22.1,"45154597"],["Michael Penix Jr.","QB","ATL","DET",5100,18.1,7.2,27.9,"45153859"],["Joe Milton III","QB","PHI","ARI",5100,16.3,6.7,24.9,"45153860"],["Kenny Gainwell","RB","TB","LAC",5100,6.4,1.1,12.5,"45153973"],["KC Concepcion Jr.","WR","CLE","CIN",5100,11.4,6.3,21.9,"45154213"],["Baker Mayfield","QB","TB","LAC",5000,17.2,2.3,26.8,"45153861"],["Dylan Sampson","RB","CLE","CIN",5000,8.7,1.5,17.3,"45153977"],["Kaleb Johnson","RB","GB","NO",5000,4.1,0.1,8.9,"45153979"],["Denzel Boston","WR","CLE","CIN",5000,10,3.1,19.4,"45154215"],["Ladd McConkey","WR","LAC","TB",5000,11.2,6.5,21.3,"45154217"],["Shedeur Sanders","QB","CLE","CIN",4900,14.8,1.9,23,"45153862"],["Jaylen Wright","RB","MIA","DEN",4900,2.3,0.1,5.6,"45153981"],["Alvin Kamara","RB","NO","GB",4900,4.2,0.5,8.9,"45153983"],["Rachaad White","RB","WAS","TEN",4900,5.8,0.4,11.6,"45153985"],["Emeka Egbuka","WR","TB","LAC",4900,10.9,4.4,21,"45154219"],["Jordyn Tyson","WR","NO","GB",4900,9.6,2.8,18.8,"45154221"],["Tommy DeVito","QB","NE","BUF",4800,13.3,1,21.4,"45153863"],["Kaelon Black","RB","SF","NYG",4800,5.1,0.4,10.4,"45153989"],["Ameer Abdullah","RB","JAX","CHI",4800,1,0.1,3.7,"45153991"],["DeMario Douglas","WR","NE","BUF",4800,7.5,1.4,15.1,"45154223"],["T.J. Hockenson","TE","MIN","CAR",4800,10.9,22.8,20.5,"45154601"],["Ty Johnson","RB","BUF","NE",4700,6.1,0.5,12.3,"45153993"],["Corey Kiner","RB","NE","BUF",4700,4.8,0.1,9.8,"45153995"],["Caleb Douglas","WR","MIA","DEN",4700,8.1,2.9,16,"45154227"],["Devaughn Vele","WR","NO","GB",4700,8.4,2.3,16.7,"45154229"],["Tucker Kraft","TE","GB","NO",4700,11.9,7.9,22.9,"45154603"],["Carson Beck","QB","ARI","PHI",4600,13.3,1,21.5,"45153865"],["Samaje Perine","RB","CIN","CLE",4600,8.7,2,16.3,"45153999"],["Devin Singletary","RB","NYG","SF",4600,2.9,0.3,6.9,"45154001"],["Khalil Shakir","WR","BUF","NE",4600,10.1,5.7,19.7,"45154231"],["Jordan Addison","WR","MIN","CAR",4600,8.7,1.2,17.2,"45154233"],["Khalil Herbert","RB","ATL","DET",4500,1.5,0.1,4.6,"45154005"],["J.K. Dobbins","RB","DEN","MIA",4500,5.1,0.2,10.4,"45154007"],["Sione Vaki","RB","DET","ATL",4500,4.6,0.2,9.5,"45154009"],["Courtland Sutton","WR","DEN","MIA",4500,7.8,0.8,15.9,"45154235"],["Elic Ayomanor","WR","TEN","WAS",4500,6,0.8,12.4,"45154237"],["Sam LaPorta","TE","DET","ATL",4500,12.9,29.9,24.7,"45154605"],["Kyle McCord","QB","MIA","DEN",4400,8.2,0.2,13.6,"45153867"],["Chris Brooks","RB","GB","NO",4400,4.6,0.1,9.6,"45154011"],["Sean Tucker","RB","TB","LAC",4400,1.6,0.1,4.7,"45154015"],["Josh Cameron","WR","JAX","CHI",4400,9.4,4.6,18.2,"45154243"],["Dalton Kincaid","TE","BUF","NE",4400,9.5,3.2,18.6,"45154607"],["MarShawn Lloyd","RB","GB","NO",4300,2.1,0.1,5.6,"45154017"],["LeQuint Allen Jr.","RB","JAX","CHI",4300,2,0.1,5.4,"45154021"],["Makai Lemon","WR","PHI","ARI",4300,7.7,2.5,15,"45154239"],["Keenan Allen","WR","SF","NYG",4300,7.8,1.3,15.7,"45154249"],["Chig Okonkwo","TE","WAS","TEN",4300,10.9,8.4,20.7,"45154609"],["Ray Davis","RB","BUF","NE",4200,1,0.1,3.7,"45154023"],["Audric Estime","RB","NO","GB",4200,4.1,0.3,8.6,"45154025"],["Tre' Harris","WR","LAC","TB",4200,7.4,2.3,15.2,"45154251"],["Brian Thomas Jr.","WR","JAX","CHI",4200,4.8,0.9,10.7,"45154253"],["Chris Godwin Jr.","WR","TB","LAC",4200,8.7,1.2,17.2,"45154255"],["Brenton Strange","TE","JAX","CHI",4200,8.9,2.2,17.2,"45154611"],["Keaton Mitchell","RB","LAC","TB",4100,5,0.3,10.2,"45154031"],["Austin Ekeler","RB","WAS","TEN",4100,8.7,1.5,16.4,"45154033"],["Malachi Fields","WR","NYG","SF",4100,8.7,5.3,17.1,"45154247"],["Treylon Burks","WR","WAS","TEN",4100,9,3,17.6,"45154259"],["Spencer Rattler","QB","NO","GB",4000,14.1,7.4,22.2,"45153896"],["Jam Miller","RB","ATL","DET",4000,2.5,0.2,6.1,"45154035"],["Salvon Ahmed","RB","CHI","JAX",4000,2.6,0.2,6.1,"45154049"],["Tyler Badie","RB","DEN","MIA",4000,4,0.2,8.7,"45154063"],["Michael Carter","RB","TEN","WAS",4000,2.8,0.2,6.6,"45154085"],["DJ Herman","RB","MIA","DEN",4000,1.2,0.1,4.1,"45154091"],["DeeJay Dallas","RB","MIN","CAR",4000,1.5,0.2,4.5,"45154093"],["Evan Hull","RB","ARI","PHI",4000,1.6,0.2,4.5,"45154127"],["Savion Williams","WR","GB","NO",4000,4.3,0.4,9.7,"45154261"],["Chimere Dike","WR","TEN","WAS",4000,10.9,4.5,21.1,"45154263"],["Quentin Johnston","WR","LAC","TB",4000,6,1.1,12.8,"45154265"],["Kyle Pitts Sr.","TE","ATL","DET",4000,10.4,7.1,20.1,"45154615"],["Broncos","DST","DEN","MIA",4000,11.8,14.2,20.3,"45154857"],["Pat Bryant","WR","DEN","MIA",3900,8.3,1.4,16.7,"45154267"],["Xavier Legette","WR","CAR","MIN",3900,1.3,0.1,4.5,"45154271"],["Mike Gesicki","TE","CIN","CLE",3900,7.6,1.2,15.3,"45154617"],["Andrei Iosivas","WR","CIN","CLE",3800,5.4,0.4,11.4,"45154273"],["Hunter Henry","TE","NE","BUF",3800,7.9,2.7,15.9,"45154619"],["Keon Coleman","WR","BUF","NE",3700,8,1.1,16.7,"45154279"],["Kalif Raymond","WR","CHI","JAX",3700,7.7,2.5,15.7,"45154281"],["Calvin Ridley","WR","TEN","WAS",3700,3.8,0.8,9,"45154283"],["Buccaneers","DST","TB","LAC",3700,9,3.9,17,"45154858"],["Efton Chism III","WR","NE","BUF",3600,5.6,0.5,11.8,"45154285"],["Darius Cooper","WR","PHI","ARI",3600,5.9,1.2,12.2,"45154287"],["Dohnte Meyers","WR","CIN","CLE",3600,2.2,0.2,6,"45154289"],["Juwan Johnson","TE","NO","GB",3600,7.4,1.5,14.9,"45154621"],["Bills","DST","BUF","NE",3600,8.9,3.3,16.7,"45154859"],["Jordan Watkins","WR","SF","NYG",3500,1.3,0.2,4.6,"45154291"],["Jahan Dotson","WR","ATL","DET",3500,7.5,2.9,15.2,"45154293"],["Ted Hurst III","WR","TB","LAC",3500,6.2,0.9,12.8,"45154297"],["Darren Waller","TE","CAR","MIN",3500,7.5,1.3,15.1,"45154623"],["Commanders","DST","WAS","TEN",3500,6.9,1.3,14.3,"45154860"],["Troy Franklin","WR","DEN","MIA",3400,2.5,0.1,6.6,"45154301"],["Simi Fehoko","WR","ARI","PHI",3400,7,2.3,14.5,"45154303"],["Van Jefferson","WR","WAS","TEN",3400,5.9,1.3,12.4,"45154305"],["John Metchie III","WR","CAR","MIN",3400,2.4,0.2,6.3,"45154307"],["Greg Dulcich","TE","MIA","DEN",3400,5.8,0.9,11.9,"45154625"],["Bengals","DST","CIN","CLE",3400,8.3,5,15.9,"45154861"],["Myles Price","WR","MIN","CAR",3300,2,0.3,4.8,"45154313"],["Kyle Williams","WR","NE","BUF",3300,5.6,0.6,12,"45154315"],["Harrison Wallace III","WR","ARI","PHI",3300,5.3,3.7,11.4,"45154317"],["Sam Roush","TE","CHI","JAX",3300,6.8,0.8,13.6,"45154627"],["Vikings","DST","MIN","CAR",3300,8.4,9.7,16.2,"45154862"],["Zavion Thomas","WR","CHI","JAX",3200,3.1,0.3,7.7,"45154323"],["Jerry Jeudy","WR","CLE","CIN",3200,7.2,1.7,14.5,"45154325"],["Chris Bell","WR","MIA","DEN",3200,4.4,1.3,9.4,"45154327"],["Evan Engram","TE","DEN","MIA",3200,5.8,0.4,11.8,"45154629"],["Nate Boerkircher","TE","JAX","CHI",3200,4.2,0.1,9.3,"45154631"],["49ers","DST","SF","NYG",3200,7.5,4.4,15,"45154863"],["Elijah Moore","WR","PHI","ARI",3100,1.4,0.1,4.6,"45154337"],["Noah Fant","TE","NO","GB",3100,4.3,0.1,9.2,"45154633"],["Zach Ertz","TE","PHI","ARI",3100,2.7,0,6.7,"45154635"],["Eagles","DST","PHI","ARI",3100,8.6,9.7,16.3,"45154864"],["Olamide Zaccheaus","WR","ATL","DET",3000,3.8,0.5,8.7,"45154341"],["Zachariah Branch","WR","ATL","DET",3000,3.3,0.5,7.9,"45154343"],["Chris Blair","WR","ATL","DET",3000,2.2,0.2,6.1,"45154347"],["Tyrell Shavers","WR","BUF","NE",3000,1.1,0.1,4.3,"45154355"],["Isaiah Bond","WR","CLE","CIN",3000,1.1,0.2,4.1,"45154385"],["Marvin Mims Jr.","WR","DEN","MIA",3000,4.5,0.2,10,"45154391"],["Lil'Jordan Humphrey","WR","DEN","MIA",3000,1.1,0,4.3,"45154393"],["Isaac TeSlaa","WR","DET","ATL",3000,4.3,1,9.9,"45154401"],["J. Michael Sturdivant","WR","GB","NO",3000,1.2,0.1,4.5,"45154415"],["Xavier Restrepo","WR","TEN","WAS",3000,2.2,0.2,6.1,"45154427"],["Kevin Coleman Jr.","WR","MIA","DEN",3000,2.7,1.2,7.2,"45154437"],["Jalen Tolbert","WR","MIA","DEN",3000,1.8,0.2,5.3,"45154439"],["Tai Felton","WR","MIN","CAR",3000,3.8,0.3,8.1,"45154451"],["Darnell Mooney","WR","NYG","SF",3000,2.8,0.9,6.5,"45154481"],["Zay Jones","WR","ARI","PHI",3000,1.9,0.3,5.6,"45154507"],["Reggie Virgil","WR","ARI","PHI",3000,2.4,0.5,6.5,"45154509"],["KeAndre Lambert-Smith","WR","LAC","TB",3000,2.5,0.1,6.6,"45154529"],["Tez Johnson","WR","TB","LAC",3000,2.8,0.4,7,"45154551"],["CJ Williams","WR","JAX","CHI",3000,1,0.1,4.1,"45154581"],["Cade Otton","TE","TB","LAC",3000,6.8,2.6,13.9,"45154637"],["Gunnar Helm","TE","TEN","WAS",3000,5.5,0.7,11.2,"45154639"],["Packers","DST","GB","NO",3000,8.1,13.9,15.6,"45154865"],["Oronde Gadsden II","TE","LAC","TB",2900,4.6,0.5,9.9,"45154641"],["Dawson Knox","TE","BUF","NE",2900,3.3,0.1,7.3,"45154643"],["Lions","DST","DET","ATL",2900,6,1.7,12.9,"45154866"],["David Njoku","TE","LAC","TB",2800,4,0.2,8.6,"45154645"],["Stephen Carlson","TE","CHI","JAX",2800,2.6,0.1,6,"45154647"],["Eli Raridon","TE","NE","BUF",2800,5.3,0.9,10.8,"45154649"],["Bears","DST","CHI","JAX",2800,6.2,3.4,13.5,"45154867"],["Tommy Tremble","TE","CAR","MIN",2700,5.2,0.6,10.8,"45154651"],["Elijah Higgins","TE","ARI","PHI",2700,6.5,0.8,13,"45154655"],["Cardinals","DST","ARI","PHI",2700,6.5,2.8,13.7,"45154868"],["Oscar Delp","TE","NO","GB",2600,1.6,0,4.8,"45154657"],["Jack Endries","TE","CIN","CLE",2600,1.5,0.1,4.3,"45154659"],["Johnny Mundt","TE","PHI","ARI",2600,1.8,0,4.8,"45154661"],["Browns","DST","CLE","CIN",2600,4.9,1.6,11.5,"45154869"],["Gavin Bartholomew","TE","MIN","CAR",2500,1.9,0,5,"45154663"],["Austin Hooper","TE","ATL","DET",2500,3.5,0.1,7.8,"45154667"],["Drew Sample","TE","CIN","CLE",2500,4,0.2,9,"45154685"],["Blake Whiteheart","TE","CLE","CIN",2500,2.1,0,5.3,"45154697"],["Adam Trautman","TE","DEN","MIA",2500,2.9,0,6.9,"45154705"],["Nate Adkins","TE","DEN","MIA",2500,1.4,0,4.4,"45154707"],["Brock Wright","TE","DET","ATL",2500,1.8,0.1,5.1,"45154717"],["Jonnu Smith","TE","GB","NO",2500,2.2,0,5.7,"45154729"],["Daniel Bellinger","TE","TEN","WAS",2500,2,0.1,5.2,"45154741"],["Theo Johnson","TE","NYG","SF",2500,1.3,0,4.2,"45154791"],["Eli Stowers","TE","PHI","ARI",2500,3.8,0.1,8.5,"45154795"],["Grant Calcaterra","TE","PHI","ARI",2500,1.1,0,3.7,"45154797"],["Teagan Quitoriano","TE","ARI","PHI",2500,1.2,0,4.1,"45154805"],["Charlie Kolar","TE","LAC","TB",2500,3.5,0.1,7.9,"45154811"],["Luke Farrell","TE","SF","NYG",2500,1.7,0,4.8,"45154815"],["Ben Sinnott","TE","WAS","TEN",2500,1.2,0,4.1,"45154833"],["John Bates","TE","WAS","TEN",2500,2.2,0,5.8,"45154835"],["Mitchell Evans","TE","CAR","MIN",2500,3.5,0.2,7.8,"45154845"],["Tanner Koziol","TE","JAX","CHI",2500,1.1,0,3.8,"45154853"],["Panthers","DST","CAR","MIN",2500,4.7,2.1,11.4,"45154870"],["Jaguars","DST","JAX","CHI",2500,5.1,2.1,12,"45154871"],["Giants","DST","NYG","SF",2400,4.1,1.1,10.5,"45154872"],["Chargers","DST","LAC","TB",2400,5,5.5,12,"45154873"],["Falcons","DST","ATL","DET",2300,3.6,0.4,10.2,"45154874"],["Saints","DST","NO","GB",2300,4.8,4.8,11.4,"45154875"],["Titans","DST","TEN","WAS",2200,4.8,2.2,11.6,"45154876"],["Patriots","DST","NE","BUF",2100,4,4.9,10.7,"45154877"],["Dolphins","DST","MIA","DEN",2000,3,1.8,9.4,"45154878"]],"kick":{"NYG":"2026-12-06T18:00Z","SF":"2026-12-06T18:00Z","TB":"2026-12-06T18:00Z","LAC":"2026-12-06T18:00Z","ARI":"2026-12-06T21:05Z","PHI":"2026-12-06T21:05Z","MIN":"2026-12-06T21:25Z","CAR":"2026-12-06T21:25Z","TEN":"2026-12-06T18:00Z","WAS":"2026-12-06T18:00Z","NO":"2026-12-06T18:00Z","GB":"2026-12-06T18:00Z","DEN":"2026-12-06T21:05Z","MIA":"2026-12-06T21:05Z","NE":"2026-12-06T21:25Z","BUF":"2026-12-06T21:25Z","CLE":"2026-12-06T18:00Z","CIN":"2026-12-06T18:00Z","CHI":"2026-12-06T18:00Z","JAX":"2026-12-06T18:00Z","ATL":"2026-12-06T18:00Z","DET":"2026-12-06T18:00Z"},"implied":{"NYG":20,"SF":26.5,"TB":23.75,"LAC":16.75,"ARI":17,"PHI":21.5,"MIN":25,"CAR":18.5,"TEN":20,"WAS":25.5,"NO":18.5,"GB":25,"DEN":26.5,"MIA":10,"NE":16.5,"BUF":26,"CLE":18.5,"CIN":25,"CHI":25,"JAX":21.5,"ATL":24.5,"DET":30}};</script>
@@ -439,9 +501,9 @@ const SW = (() => {
   const hsl = h => { const [r, g, b] = rgb(h).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l];
     const s = d / (1 - Math.abs(2 * l - 1)), hh = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [hh * 60, s, l]; };
   const hex = (h, s, l) => { const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return '#' + [f(0), f(8), f(4)].map(v => Math.round(255 * v).toString(16).padStart(2, '0')).join(''); };
-  function shown(c0) { // keep the hue, move the lightness until the colour stands out on the page background
-    const dark = lum(palBg) < .4; let [h, s, l] = hsl(c0); if (s > .15) s = Math.max(s, .55); let c = hex(h, s, l);
-    for (let i = 0; i < 30 && ratio(c, palBg) < 3.2; i++) { l = Math.max(0, Math.min(1, l + (dark ? .025 : -.025))); c = hex(h, s, l); } return c; }
+  function shown(c0, bg = palBg) { // keep the hue, move the lightness until the colour stands out on the background
+    const dark = lum(bg) < .4; let [h, s, l] = hsl(c0); if (s > .15) s = Math.max(s, .55); let c = hex(h, s, l);
+    for (let i = 0; i < 30 && ratio(c, bg) < 3.2; i++) { l = Math.max(0, Math.min(1, l + (dark ? .025 : -.025))); c = hex(h, s, l); } return c; }
   function teamCol(team, second) {
     let bg = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(); if (!/^#[0-9a-f]{6}$/i.test(bg)) bg = '#15181e';
     if (bg !== palBg) { palBg = bg; pal = {}; }
@@ -600,8 +662,112 @@ const SW = (() => {
     btn.textContent = ok ? 'Copied' : 'Copy blocked here'; setTimeout(() => { btn.textContent = label; }, 1600);
   }
 
+  // ---- 4. grade a pasted lineup and draw its share card
+  const CARD = { bg: '#12151b', ink: '#eceae5', ink2: '#c0c3ca', muted: '#8b909a', line: '#2a2f39', web: '#3a4150', accent: '#36d07f', back: '#6aa8ff' };
+  const RSHORT = { qb10: 'QB under 10% owned', stack2: 'QB + two teammates', norb: 'No QB with his own RB', bb: 'A bring-back', low: 'One long shot at most outside the stack', chalk: '100%+ total ownership', offense: 'Not an avoided offense', dst: 'No defense vs his QB', salary: 'Under $1,000 unspent' };
+  const cardCol = (team, second) => { const t = TEAMS[TALIAS[team] || team]; return shown(t ? t[second ? 1 : 0] : '#8b909a', CARD.bg); };
+  let cardBlob = null;
+  async function drawCard(L, label, sub, opts) {
+    opts = opts || {};
+    try { await Promise.all(['700 48px "Space Grotesk"', '600 20px "Inter"', '400 20px "Inter"', '600 16px "JetBrains Mono"', '400 16px "JetBrains Mono"'].map(f => document.fonts.load(f))); } catch (e) {}
+    const qb = L.find(p => p.p === 'QB'), ev = SW.evaluate(L, qb), cv = document.createElement('canvas'); cv.width = 1200; cv.height = 1200; const x = cv.getContext('2d');
+    const A = cardCol(qb.t), B1 = cardCol(qb.o), B = qb.o && dist(A, B1) < 95 ? cardCol(qb.o, true) : B1, colOf = t => t === qb.t ? A : t === qb.o ? B : cardCol(t);
+    const T = (str, px, py, font, col, align) => { x.font = font; x.fillStyle = col; x.textAlign = align || 'left'; x.fillText(str, px, py); return x.measureText(str).width; };
+    const fitText = (str, px, py, max, size, wt, fam, col, align) => { let z = size; do { x.font = `${wt} ${z}px ${fam}`; z -= 1; } while (x.measureText(str).width > max && z > 11); return T(str, px, py, x.font, col, align); };
+    const g = x.createRadialGradient(370, 600, 40, 370, 600, 950); g.addColorStop(0, '#1b2029'); g.addColorStop(1, '#0b0d11'); x.fillStyle = g; x.fillRect(0, 0, 1200, 1200);
+    // header
+    const w1 = T('SPY', 60, 96, '700 50px "Space Grotesk", system-ui, sans-serif', CARD.accent); T('der Web', 60 + w1, 96, '700 50px "Space Grotesk", system-ui, sans-serif', CARD.ink);
+    fitText(label || 'My lineup', 1140, 76, 560, 24, 600, '"JetBrains Mono", ui-monospace, Menlo, monospace', CARD.ink, 'right'); fitText(sub || (st.built ? `${SLATE.label} · projected ownership` : 'Custom slate · projected ownership'), 1140, 104, 620, 16, 400, '"JetBrains Mono", ui-monospace, Menlo, monospace', CARD.muted, 'right');
+    x.strokeStyle = CARD.line; x.lineWidth = 1; x.beginPath(); x.moveTo(60, 130); x.lineTo(1140, 130); x.stroke();
+    // the web
+    const cx = 352, cy = 556, R3 = 268, R2 = R3 * .68, R1 = R3 * .37, N = 12, ang = i => (-90 + i * 30) * Math.PI / 180, pt = (r, i) => [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))];
+    x.strokeStyle = CARD.web; x.lineWidth = 1.2;
+    for (let i = 0; i < N; i++) { const b = pt(R3, i); x.beginPath(); x.moveTo(cx, cy); x.lineTo(b[0], b[1]); x.stroke(); }
+    for (const r of [R1 * .5, R1, (R1 + R2) / 2, R2, (R2 + R3) / 2, R3]) { x.beginPath(); for (let i = 0; i < N; i++) { const a = pt(r, i), q = pt(r * .945, i + .5), b = pt(r, i + 1); if (!i) x.moveTo(a[0], a[1]); x.quadraticCurveTo(q[0], q[1], b[0], b[1]); } x.closePath(); x.stroke(); }
+    const inL = new Set(L), skill = p => p.p === 'RB' || p.p === 'WR' || p.p === 'TE', ring = (team, mine) => { const rest = st.players.filter(p => p.t === team && skill(p) && !inL.has(p)).sort((a, b) => b.pr - a.pr); return mine.concat(rest).slice(0, Math.max(6, mine.length)).sort((a, b) => b.pr - a.pr); };
+    const mates = L.filter(p => p !== qb && p.t === qb.t && skill(p)), backs = qb.o ? L.filter(p => p.t === qb.o && skill(p)) : [], ord = { RB: 0, WR: 1, TE: 2, DST: 3 };
+    const others = L.filter(p => p !== qb && !mates.includes(p) && !backs.includes(p)).sort((a, b) => ord[a.p] - ord[b.p] || b.s - a.s), nodes = [];
+    const place = (list, r, k, off) => list.forEach((p, i) => { const slot = Math.round(i * N / Math.max(list.length, k)) + off, [nx, ny] = pt(r, slot); nodes.push({ p, x: nx, y: ny, a: ang(slot), k: r === R1 ? 0 : r === R2 ? 1 : 2, on: inL.has(p) }); });
+    place(ring(qb.t, mates), R1, 6, 0); if (qb.o) place(ring(qb.o, backs), R2, 6, 1); const backA = nodes.filter(n => n.on && n.k === 1).map(n => n.a), gap = off => Math.min(9, ...others.flatMap((p, i) => { const t = ang(Math.round(i * N / Math.max(others.length, 1)) + off); return backA.map(b => Math.abs(Math.atan2(Math.sin(t - b), Math.cos(t - b)))); }));
+    place(others, R3, 1, [0, -1, 1, 2, -2].reduce((best, o) => gap(o) > gap(best) + 1e-6 ? o : best, 0));   // turn the outer ring so nobody sits straight out from a bring-back
+    const on = nodes.filter(n => n.on).sort((a, b) => a.k - b.k || a.a - b.a);
+    x.strokeStyle = A; x.lineWidth = 5; x.lineJoin = 'round'; x.beginPath(); x.moveTo(cx, cy); on.forEach(n => x.lineTo(n.x, n.y)); x.closePath(); x.stroke();
+    for (const n of nodes) if (!n.on) { x.beginPath(); x.arc(n.x, n.y, 7, 0, 7); x.fillStyle = CARD.bg; x.fill(); x.setLineDash([3, 4]); x.strokeStyle = CARD.muted; x.lineWidth = 1.5; x.stroke(); x.setLineDash([]); }
+    const halo = (str, px, py, font, col) => { x.font = font; x.textAlign = 'center'; x.lineWidth = 6; x.strokeStyle = '#12151b'; x.lineJoin = 'round'; x.strokeText(str, px, py); x.fillStyle = col; x.fillText(str, px, py); };
+    for (const n of on) { const r = n.k === 0 ? 21 : 19, up = n.k !== 1 && Math.sin(n.a) < -.3; x.beginPath(); x.arc(n.x, n.y, r, 0, 7); x.fillStyle = colOf(n.p.t); x.fill(); x.lineWidth = 3; x.strokeStyle = '#12151b'; x.stroke();
+      halo(last(n.p), n.x, up ? n.y - r - 26 : n.y + r + 22, '600 19px "Inter", system-ui, sans-serif', CARD.ink); halo(`${n.p.p} ${pct(n.p.ow)}`, n.x, up ? n.y - r - 8 : n.y + r + 40, '400 14px "JetBrains Mono", ui-monospace, Menlo, monospace', CARD.ink2); }
+    x.beginPath(); x.arc(cx, cy, 31, 0, 7); x.fillStyle = A; x.fill(); x.lineWidth = 4; x.strokeStyle = '#12151b'; x.stroke(); T('QB', cx, cy + 6, '600 17px "JetBrains Mono", ui-monospace, Menlo, monospace', lum(A) > .3 ? '#0b0d11' : '#ffffff', 'center');
+    // fit and the lineup
+    const X0 = 706, bent = ev.rules.filter(r => !r.ok);
+    T('FIT', X0, 186, '600 17px "JetBrains Mono", ui-monospace, Menlo, monospace', CARD.accent); const wf = T(String(ev.fit), X0, 300, '700 128px "Space Grotesk", system-ui, sans-serif', CARD.ink);
+    const sx = X0 + wf + 22, sm = 1140 - sx;
+    fitText(bent.length ? `bends ${bent.length} of nine rules` : 'keeps all nine rules', sx, 232, sm, 22, 600, '"Inter", system-ui, sans-serif', bent.length ? CARD.back : CARD.accent);
+    fitText(opts.scored != null ? `${(+opts.scored).toFixed(2)} points scored` : `${ev.proj.toFixed(1)} projected`, sx, 264, sm, 18, 400, '"JetBrains Mono", ui-monospace, Menlo, monospace', CARD.ink2); fitText(`${money(ev.sal)} · ${ev.own.toFixed(0)}% owned`, sx, 292, sm, 18, 400, '"JetBrains Mono", ui-monospace, Menlo, monospace', CARD.ink2);
+    SW.slots(L, opts.flex).forEach(([slot, p], i) => { const y = 372 + i * 50; x.strokeStyle = CARD.line; x.lineWidth = 1; x.beginPath(); x.moveTo(X0, y - 32); x.lineTo(1140, y - 32); x.stroke();
+      T(slot, X0, y, '600 14px "JetBrains Mono", ui-monospace, Menlo, monospace', CARD.muted); x.beginPath(); x.arc(X0 + 70, y - 7, 7, 0, 7); x.fillStyle = colOf(p.t); x.fill();
+      const wn = fitText(p.n.trim(), X0 + 88, y, 250, 22, 600, '"Inter", system-ui, sans-serif', CARD.ink); T(p.t, X0 + 96 + wn, y, '400 14px "JetBrains Mono", ui-monospace, Menlo, monospace', CARD.muted); T(pct(p.ow), 1140, y, '400 17px "JetBrains Mono", ui-monospace, Menlo, monospace', p.ow < 5 && p !== qb ? CARD.back : CARD.ink2, 'right'); });
+    // the nine rules
+    x.strokeStyle = CARD.line; x.beginPath(); x.moveTo(60, 902); x.lineTo(1140, 902); x.stroke(); T('THE NINE BUILD RULES', 60, 940, '600 15px "JetBrains Mono", ui-monospace, Menlo, monospace', CARD.muted);
+    ev.rules.forEach((r, i) => { const px = 60 + (i % 3) * 366, py = 986 + Math.floor(i / 3) * 48; x.beginPath(); x.arc(px + 12, py - 7, 12, 0, 7);
+      if (r.ok) { x.strokeStyle = CARD.accent; x.lineWidth = 2; x.stroke(); x.beginPath(); x.moveTo(px + 6, py - 7); x.lineTo(px + 11, py - 2); x.lineTo(px + 19, py - 12); x.stroke(); }
+      else { x.fillStyle = CARD.back; x.fill(); x.strokeStyle = '#0b0d11'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(px + 7, py - 12); x.lineTo(px + 17, py - 2); x.moveTo(px + 17, py - 12); x.lineTo(px + 7, py - 2); x.stroke(); }
+      fitText(r.ok ? RSHORT[r.id] : 'Bent: ' + bentLabel(r, ev), px + 34, py, 318, 18, r.ok ? 400 : 600, '"Inter", system-ui, sans-serif', r.ok ? CARD.ink2 : CARD.ink); });
+    T('vviiiis.github.io/spyder-web', 60, 1152, '600 18px "JetBrains Mono", ui-monospace, Menlo, monospace', CARD.accent); T('Rules from a study of real single-entry results. Not a prediction.', 1140, 1152, '400 15px "Inter", system-ui, sans-serif', CARD.muted, 'right');
+    return { cv, ev, qb, bent };
+  }
+  async function grade(text, label, sub, opts) {
+    opts = Object.assign({}, opts);
+    const L = SW.findPlayers(text, st.players), probs = SW.lineupProblems(L);
+    if (probs.length) return { error: (L.length ? `Found ${L.map(p => p.n.trim()).join(', ')}. ` : 'No players from this slate were found. ') + (L.length === 9 ? 'That is nine players, but ' + probs.join('; ') + '.' : L.length ? 'Not a full lineup yet: ' + probs.join('; ') + '.' : '') };
+    if (opts.flex) opts.flex = L.find(p => SW.nrm(p.n) === SW.nrm(opts.flex)) || null;
+    const r = await drawCard(L, label, sub, opts); return { L, url: r.cv.toDataURL('image/png'), cv: r.cv, fit: r.ev.fit, qb: r.qb.n, bends: r.bent.map(b => bentLabel(b, r.ev)), mates: r.ev.mates.map(p => p.n.trim()), lineup: SW.slots(L, opts.flex).map(([sl, p]) => sl + ' ' + p.n.trim()), rules: r.ev.rules.map(x => [x.id, x.ok]), own: +r.ev.own.toFixed(1), sal: r.ev.sal };
+  }
+  const IC_OK = '<svg viewBox="0 0 20 20" fill="none" stroke="var(--accent)" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.6"/><path d="M5.8 10.2l3 3 5.4-6.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const IC_NO = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="var(--back)"/><path d="M6.6 6.6l6.8 6.8M13.400 6.600l-6.800 6.800" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/></svg>';
+  // one plain sentence per rule: what the lineup actually has
+  function ruleDetail(r, L, qb, ev) {
+    const nm = a => { const n = a.map(p => p.n.trim()); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0] || ''; }, skill = p => p.p === 'RB' || p.p === 'WR' || p.p === 'TE';
+    const thin = ev.mates.filter(p => !ev.core.includes(p)), dst = L.find(p => p.p === 'DST'), opp = qb.o ? L.filter(p => p.t === qb.o && skill(p)) : [], oppOk = opp.filter(p => p.pr >= SW.FLOOR[p.p]);
+    const tooLow = a => a.length ? ` ${nm(a)} ${a.length > 1 ? 'are' : 'is'} in the lineup but project${a.length > 1 ? '' : 's'} too low to count.` : '';
+    switch (r.id) {
+      case 'qb10': return `${qb.n.trim()} is ${pct(qb.ow)} owned.`;
+      case 'stack2': return (ev.core.length === 0 ? 'No teammate with him.' : ev.core.length === 1 ? `Only ${nm(ev.core)}.` : ev.core.length === 2 ? `${nm(ev.core)}.` : `${nm(ev.core)}: that is ${ev.core.length}.`) + tooLow(thin);
+      case 'norb': { const rb = ev.mates.filter(p => p.p === 'RB'); return rb.length ? `${nm(rb)} ${rb.length > 1 ? 'are' : 'is'} his own running back${rb.length > 1 ? 's' : ''}.` : `No ${qb.t} running back.`; }
+      case 'bb': return !qb.o ? 'No opponent listed for him.' : oppOk.length ? `${nm(oppOk)} from ${qb.o}.` : `Nobody from ${qb.o}.` + tooLow(opp);
+      case 'low': return ev.lowOut.length === 0 ? 'Nobody under 5% outside the stack.' : ev.lowOut.length === 1 ? `${ev.lowOut[0].n.trim()} (${pct(ev.lowOut[0].ow)}) is the one long shot.` : ev.lowOut.map(p => `${p.n.trim()} (${pct(p.ow)})`).join(ev.lowOut.length === 2 ? ' and ' : ', ') + (ev.lowOut.length === 2 ? ' are both under 5%.' : ' are all under 5%.');
+      case 'chalk': return `The nine add up to ${ev.own.toFixed(0)}%.`;
+      case 'offense': return r.ok ? (ev.core.length >= 2 ? 'The field is on at least one piece of the stack.' : 'Only applies with two teammates.') : `${qb.n.trim()} and ${nm(ev.core)} are all under 5%.`;
+      case 'dst': return !dst ? '' : r.ok ? `${dst.n.trim()} do not face ${last(qb)}.` : `${dst.n.trim()} play against your own quarterback.`;
+      case 'salary': return `${money(SW.CAP - ev.sal)} unspent.`;
+    }
+    return '';
+  }
+  function checkList(L) {
+    const qb = L.find(p => p.p === 'QB'), ev = SW.evaluate(L, qb), why = {}; SW.RULES.forEach(r => { why[r.id] = r; });
+    return ev.rules.slice().sort((a, b) => a.ok - b.ok).map(r => `<li class="${r.ok ? 'kept' : 'bent'}">${r.ok ? IC_OK : IC_NO}<b><span class="vh">${r.ok ? 'Kept: ' : 'Bent: '}</span>${esc(why[r.id].label)}</b>${r.ok ? '<span></span>' : `<span class="pts">−${r.cost} fit</span>`}<small>${esc(ruleDetail(r, L, qb, ev))}${r.ok ? '' : ' ' + esc(why[r.id].why)}</small></li>`).join('');
+  }
+  async function gradeUI() {
+    const note = $('#gnote'), out = $('#gout'), r = await grade($('#gtext').value, $('#glabel').value.trim());
+    if (r.error) { out.hidden = true; note.textContent = r.error; return; }
+    note.textContent = ''; $('#gimg').src = r.url; $('#gimg').alt = `Lineup card: ${r.qb} with ${r.mates.join(' and ') || 'no teammates'}, fit ${r.fit}`;
+    $('#gsum').textContent = `Fit ${r.fit}. ` + (r.bends.length ? `It bends ${r.bends.length} of the nine rules.` : 'It keeps all nine rules.'); $('#gcheck').innerHTML = checkList(r.L); out.hidden = false;
+    r.cv.toBlob(b => { cardBlob = b; if (!b) return; try { $('#gsave').href = URL.createObjectURL(b); } catch (e) { $('#gsave').href = r.url; }
+      try { $('#gshare').hidden = !(navigator.canShare && navigator.canShare({ files: [new File([b], 'spyder-web-lineup.png', { type: 'image/png' })] })); } catch (e) { $('#gshare').hidden = true; } }, 'image/png');
+  }
+  $('#gbtn').addEventListener('click', gradeUI);
+  $('.jump a').addEventListener('click', e => { e.preventDefault(); $('#grade').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); $('#gtext').focus({ preventScroll: true }); });
+  $('#gdemo').addEventListener('click', () => { if (!st.res || !st.res.lineups.length) return; $('#gtext').value = SW.slots(st.res.lineups[0].L).map(([sl, p]) => `${sl} ${p.n.trim()}`).join('\n'); gradeUI(); });
+  if (window.claude && window.claude.use) { $('#gsave').hidden = true; $('#ghint').textContent = 'Right-click the image (or press and hold on a phone) to save it. The public page has a Save button.'; }
+  $('#gshare').addEventListener('click', async () => { if (!cardBlob) return; try { await navigator.share({ files: [new File([cardBlob], 'spyder-web-lineup.png', { type: 'image/png' })], title: 'My SPYder Web lineup' }); } catch (e) {} });
+  // for scripted use (the weekly winner card): load a slate CSV, then grade a lineup
+  const useSlate = P => { st.players = P; st.built = false; st.locks.clear(); st.cuts.clear(); st.pick = null; st.qb = defaultQB(); spin(); return P.length; };
+  window.SPYDER = { grade: async (text, label, sub, opts) => { const r = await grade(text, label, sub, opts); delete r.cv; delete r.L; return r; }, loadCSV: text => useSlate(SW.fromCSV(text).players),
+    // a slate in this page's own format, optionally with ownership replaced by real contest ownership ({name: percent}; a player nobody rostered is 0)
+    loadSlate: (d, own) => { const P = SW.fromCompact(d); if (own) { const m = new Map(Object.entries(own).map(([k, v]) => [SW.nrm(k), +v])); P.forEach(p => { p.ow = m.get(SW.nrm(p.n)) || 0; }); } return useSlate(P); } };
+
   // ---- own numbers
-  function slateLine(extra) { $('#slate').textContent = st.built ? `${SLATE.label} · numbers as of ${SLATE.built} · ${BUILT.length} players` : extra; }
+  function slateLine(extra) { $('#slate').textContent = st.built ? `${SLATE.label} · numbers as of ${SLATE.built} · ${BUILT.length} players` : extra;
+    $('#gown').textContent = st.built ? `Graded on this page's ownership estimate as of ${SLATE.built}. It is an early read, and real contest ownership will differ.` : 'Graded on the ownership in your file.'; }
   $('#file').addEventListener('change', async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return; const note = $('#fnote');
     try {
